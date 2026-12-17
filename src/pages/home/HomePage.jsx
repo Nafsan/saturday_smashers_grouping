@@ -65,18 +65,28 @@ const HallOfFame = ({ leaders }) => (
 );
 
 const MostSessions = ({ rows }) => {
-    const top = rows.slice(0, 6);
-    const max = Math.max(1, ...top.map(r => r.days_played));
+    const [showAll, setShowAll] = useState(false);
+    const top = showAll ? rows : rows.slice(0, 6);
+    const max = Math.max(1, ...rows.map(r => r.days_played));
     return (
         <section className="card" aria-label="Most sessions played">
-            <div className="card-h"><h2>Most sessions played</h2></div>
-            {top.map(r => (
-                <div className="hbar" key={r.player_name}>
-                    <span>{r.player_name}</span>
-                    <i style={{ width: `${(r.days_played / max) * 100}%` }} aria-hidden="true" />
-                    <span className="num">{r.days_played}</span>
-                </div>
-            ))}
+            <div className="card-h">
+                <h2>Most sessions played</h2>
+                {rows.length > 6 && (
+                    <button type="button" className="link-btn small" onClick={() => setShowAll(v => !v)}>
+                        {showAll ? 'Show top 6' : `Show all ${rows.length}`}
+                    </button>
+                )}
+            </div>
+            <ul className="hbars">
+                {top.map(r => (
+                    <li className="hbar" key={r.player_name}>
+                        <span>{r.player_name}</span>
+                        <i style={{ width: `${(r.days_played / max) * 100}%` }} aria-hidden="true" />
+                        <span className="num">{r.days_played}</span>
+                    </li>
+                ))}
+            </ul>
             <span className="muted small">Counts every session in the fund records, including friendlies.</span>
         </section>
     );

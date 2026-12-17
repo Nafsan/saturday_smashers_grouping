@@ -3,6 +3,8 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Provider, useSelector } from 'react-redux';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { Analytics } from '@vercel/analytics/react';
+// Global tokens and shared UI styles load first so page styles can refine them.
+import './styles/global.scss';
 import { store } from './store/store';
 import { ToastProvider } from './context/ToastContext';
 import { AdminActionsProvider } from './context/AdminActionsContext';
@@ -15,8 +17,10 @@ import LoadingSpinner from './components/LoadingSpinner';
 import HomePage from './pages/home/HomePage';
 import HistoryPage from './pages/HistoryPage';
 import MorePage from './pages/MorePage';
-import { FixturePage, RankingsPage, PlayersPage } from './pages/LegacyPages';
-import './styles/global.scss';
+import RankingsPage from './pages/rankings/RankingsPage';
+import PlayersPage from './pages/players/PlayersPage';
+import PlayerProfilePage from './pages/players/PlayerProfilePage';
+import { FixturePage } from './pages/LegacyPages';
 
 const FundManagement = React.lazy(() => import('./components/FundManagement'));
 const AdminConsole = React.lazy(() => import('./components/AdminConsole'));
@@ -37,7 +41,7 @@ const AppRoutes = () => {
                     <Route path="/history" element={<HistoryPage />} />
                     <Route path="/rankings" element={<RankingsPage />} />
                     <Route path="/players" element={<PlayersPage />} />
-                    <Route path="/players/:slug" element={<PlayersPage />} />
+                    <Route path="/players/:slug" element={<PlayerProfilePage />} />
                     <Route path="/fixture" element={<FixturePage />} />
                     <Route path="/fund" element={<FundManagement />} />
                     <Route path="/fund/admin" element={<AdminConsole />} />

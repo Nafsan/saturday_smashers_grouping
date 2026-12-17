@@ -81,6 +81,17 @@ test('hall of fame and most sessions link to player profiles', () => {
     expect(within(sessions).getByText('145')).toBeInTheDocument();
 });
 
+test('most sessions shows the top six and expands to every player', async () => {
+    const many = Array.from({ length: 8 }, (_, i) => ({ player_name: `P${i}`, days_played: 80 - i }));
+    setup({ daysPlayedData: many });
+    const card = screen.getByRole('region', { name: 'Most sessions played' });
+    expect(within(card).getAllByRole('listitem')).toHaveLength(6);
+    await userEvent.click(within(card).getByRole('button', { name: 'Show all 8' }));
+    expect(within(card).getAllByRole('listitem')).toHaveLength(8);
+    await userEvent.click(within(card).getByRole('button', { name: 'Show top 6' }));
+    expect(within(card).getAllByRole('listitem')).toHaveLength(6);
+});
+
 test('admins can submit results from the next-session card', async () => {
     const { openResults } = setup({}, true);
     await userEvent.click(screen.getByRole('button', { name: 'Submit results' }));

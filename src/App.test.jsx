@@ -9,7 +9,7 @@ jest.mock('@vercel/analytics/react', () => ({ Analytics: () => null }));
 jest.mock('./components/ShareTournamentDialog', () => () => null);
 jest.mock('./components/UnofficialTournamentDialog', () => () => null);
 jest.mock('./components/GttEloCalculator', () => () => <p>Elo calculator</p>);
-jest.mock('./components/FundManagement', () => () => <h1>Fund page</h1>);
+jest.mock('./pages/fund/FundPage', () => () => <h1>Fund page</h1>);
 jest.mock('./components/AdminConsole', () => () => <h1>Admin console page</h1>);
 jest.mock('./components/NationalRanking', () => () => <h1>National ranking page</h1>);
 jest.mock('./components/ClubTournaments', () => () => <p>Club tournaments</p>);

@@ -1,0 +1,38 @@
+.balance-share {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    &__preview { position: relative; overflow: hidden; display: flex; justify-content: center; }
+    &__scaler { flex: none; width: 600px; transform-origin: top center; }
+}
+
+// The card shares the poster's fixed export colours (see SharingImageTemplate.scss).
+.sharing-image-container.balance-card {
+    min-height: 0;
+    flex: none;
+    gap: 18px;
+
+    .balance-card__head { display: flex; align-items: center; gap: 16px; }
+    .balance-card__logo { width: 76px; height: 76px; border-radius: 18px; object-fit: cover; box-shadow: 0 0 0 2px rgba(240, 192, 74, 0.55); }
+    .balance-card__eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #F0C04A; }
+    .balance-card__title { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: 34px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.05; }
+    .balance-card__meta { font-size: 14px; color: #9AA6BD; }
+    .balance-card__note { padding: 10px 14px; border-radius: 12px; background: rgba(255, 112, 112, 0.12); color: #FFB3B3; font-size: 14px; }
+    .balance-card__list {
+        display: grid;
+        gap: 2px;
+        list-style: none;
+        li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 14px; border-radius: 10px; font-size: 16px; }
+        li:nth-child(odd) { background: #121C33; }
+        b { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: 20px; font-variant-numeric: tabular-nums; }
+        .negative { color: #FF7A7A; }
+        .positive { color: #47D89A; }
+        .settled { color: #9AA6BD; }
+    }
+}
+
+.share-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    > * { margin: 0 !important; }
+}

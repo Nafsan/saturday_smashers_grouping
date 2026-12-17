@@ -22,7 +22,7 @@ import PlayersPage from './pages/players/PlayersPage';
 import PlayerProfilePage from './pages/players/PlayerProfilePage';
 import { FixturePage } from './pages/LegacyPages';
 
-const FundManagement = React.lazy(() => import('./components/FundManagement'));
+const FundPage = React.lazy(() => import('./pages/fund/FundPage'));
 const AdminConsole = React.lazy(() => import('./components/AdminConsole'));
 const NationalRanking = React.lazy(() => import('./components/NationalRanking'));
 const GttEloCalculator = React.lazy(() => import('./components/GttEloCalculator'));
@@ -43,7 +43,7 @@ const AppRoutes = () => {
                     <Route path="/players" element={<PlayersPage />} />
                     <Route path="/players/:slug" element={<PlayerProfilePage />} />
                     <Route path="/fixture" element={<FixturePage />} />
-                    <Route path="/fund" element={<FundManagement />} />
+                    <Route path="/fund" element={<FundPage />} />
                     <Route path="/fund/admin" element={<AdminConsole />} />
                     <Route path="/national-ranking" element={<NationalRanking />} />
                     <Route path="/more" element={<MorePage />} />

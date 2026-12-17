@@ -1,0 +1,190 @@
+// App frame: phone = top bar + bottom tabs; 700–999px = side rail; 1000px+ = links in the top bar.
+.app-shell {
+    min-height: 100%;
+    background: var(--bg);
+}
+
+.app-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+
+    &__in {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 60px;
+        max-width: 1180px;
+        margin: 0 auto;
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+    }
+
+    &__spacer { flex: 1; }
+}
+
+.icon-btn {
+    width: var(--tap);
+    height: var(--tap);
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    text-decoration: none;
+    &:hover { background: var(--surface-2); }
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: var(--fg);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &__name { overflow: hidden; text-overflow: ellipsis; }
+}
+
+.brand__logo {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--line);
+}
+
+.top-links {
+    display: none;
+    gap: 4px;
+    margin-left: 18px;
+    a {
+        padding: 8px 12px;
+        border-radius: 10px;
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 14px;
+        text-decoration: none;
+        white-space: nowrap;
+        &:hover { color: var(--fg); background: var(--surface-2); }
+        &.on { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+    }
+}
+
+.admin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--tap);
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--fg);
+    font-weight: 600;
+    font-size: 13.5px;
+    white-space: nowrap;
+    &:hover { background: var(--surface-2); }
+    &__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pos); }
+}
+
+.app-shell__body {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.app-main {
+    min-width: 0;
+    padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(96px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+
+.rail { display: none; }
+
+.tab-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1100;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+
+    a {
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        min-height: 48px;
+        padding: 4px 0;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 500;
+        text-decoration: none;
+        &.on { color: var(--accent); font-weight: 700; }
+        &.on .pill { background: var(--accent-soft); }
+    }
+    .pill { display: grid; place-items: center; width: 54px; height: 28px; border-radius: 999px; }
+}
+
+// Phones: admin sign-in and admin actions live on the More tab, which keeps the brand readable.
+@media (max-width: 699px) {
+    .admin-pill { display: none; }
+}
+
+@media (min-width: 700px) {
+    .tab-bar { display: none; }
+    .app-shell__body { grid-template-columns: 96px minmax(0, 1fr); }
+    .app-main { padding-bottom: 48px; padding-left: 8px; }
+    .rail {
+        display: grid;
+        align-content: start;
+        gap: 4px;
+        position: sticky;
+        top: 68px;
+        align-self: start;
+        padding: 12px 8px;
+        a {
+            display: grid;
+            justify-items: center;
+            gap: 4px;
+            padding: 8px 4px;
+            border-radius: 14px;
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 500;
+            text-align: center;
+            text-decoration: none;
+            &:hover .pill { background: var(--surface-2); }
+            &.on { color: var(--accent); font-weight: 700; }
+            &.on .pill { background: var(--accent-soft); }
+        }
+        .pill { display: grid; place-items: center; width: 56px; height: 32px; border-radius: 999px; }
+    }
+}
+
+@media (min-width: 1000px) {
+    .app-bar__in { height: 64px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+    .app-bar__back { display: none; }
+    .top-links { display: flex; }
+    .rail { display: none; }
+    .app-shell__body { grid-template-columns: minmax(0, 1fr); }
+    .app-main { padding: 22px max(24px, env(safe-area-inset-right, 0px)) 56px max(24px, env(safe-area-inset-left, 0px)); }
+}

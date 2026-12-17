@@ -1,252 +1,181 @@
-/* ============ Sharing Image Template ============ */
+// Result poster exported as a PNG. Fixed colours (not theme tokens) so every shared
+// image looks the same, whatever theme the sharer uses.
+$ink: #0A1122;
+$panel: #121C33;
+$panel-line: rgba(255, 255, 255, 0.07);
+$white: #F4F6FB;
+$muted: #9AA6BD;
+$gold: #F0C04A;
+$teal: #3CCFBE;
 
 .sharing-image-container {
+    position: relative;
     width: 600px;
-    /* Base width for rendering */
-    min-height: 800px;
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    color: white;
-    padding: 3rem 2rem;
+    min-height: 780px;
+    padding: 36px 32px 28px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    position: relative;
+    gap: 24px;
     overflow: hidden;
-    font-family: 'Outfit', sans-serif;
+    background: $ink;
+    color: $white;
+    font-family: "Inter", system-ui, sans-serif;
     color-scheme: dark;
 
-    &::before {
-        content: '';
-        position: absolute;
-        top: -100px;
-        right: -100px;
-        width: 300px;
-        height: 300px;
-        background: radial-gradient(circle, rgba(56, 189, 248, 0.1) 0%, transparent 70%);
-        border-radius: 50%;
-    }
+    > * { position: relative; z-index: 1; }
 
-    &::after {
-        content: '';
+    .poster-glow {
         position: absolute;
-        bottom: -50px;
-        left: -50px;
-        width: 250px;
-        height: 250px;
-        background: radial-gradient(circle, rgba(244, 114, 182, 0.08) 0%, transparent 70%);
-        border-radius: 50%;
-    }
-
-    .watermark {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%) rotate(-45deg);
-        font-size: 5rem;
-        font-weight: 800;
-        color: rgba(255, 255, 255, 0.02);
-        white-space: nowrap;
-        pointer-events: none;
+        inset: 0;
         z-index: 0;
+        background:
+            radial-gradient(70% 45% at 50% 0%, rgba(240, 192, 74, 0.22), transparent 70%),
+            radial-gradient(60% 40% at 0% 100%, rgba(60, 207, 190, 0.16), transparent 70%),
+            radial-gradient(50% 35% at 100% 70%, rgba(110, 152, 255, 0.12), transparent 70%);
     }
 
-    .image-header {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 1rem;
-        margin-bottom: 2.5rem;
-        z-index: 1;
-
-        .logo {
-            width: 80px;
-            height: 80px;
-            object-fit: contain;
-            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
-        }
-
-        .tournament-info {
-            text-align: center;
-
-            h1 {
-                margin: 0;
-                font-family: 'Montserrat', sans-serif;
-                font-weight: 800;
-                letter-spacing: 2px;
-                font-size: 2rem;
-                background: linear-gradient(to right, #38bdf8, #818cf8);
-                -webkit-background-clip: text;
-                background-clip: text;
-                -webkit-text-fill-color: transparent;
-            }
-
-            .date {
-                margin: 0.25rem 0 0;
-                font-size: 1.1rem;
-                color: #94a3b8;
-                font-weight: 500;
-            }
-        }
+    .poster-head {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+        text-align: center;
     }
 
-    .player-spotlight {
-        display: flex;
-        flex-direction: row; // Horizontal layout
-        align-items: center;
-        justify-content: center;
-        gap: 2rem;
-        margin-bottom: 3.5rem;
-        z-index: 1;
-        width: 100%;
-        padding: 1 1rem;
+    .poster-logo {
+        width: 148px;
+        height: 148px;
+        object-fit: cover;
+        border-radius: 32px;
+        box-shadow: 0 0 0 3px rgba(240, 192, 74, 0.55), 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
 
-        .avatar-wrapper {
-            width: 130px; // Slightly smaller to fit horizontal layout better
-            height: 130px;
+    .poster-title {
+        display: grid;
+        margin-top: 6px;
+        font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding-left: 0.14em; // optically centre the tracked line
+    }
+
+    .poster-rule {
+        display: block;
+        width: 48px;
+        height: 3px;
+        border-radius: 2px;
+        background: $gold;
+    }
+
+    .poster-date { font-size: 15px; color: $muted; }
+
+    .poster-spot {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 16px 18px;
+        border-radius: 20px;
+        background: $panel;
+        border: 1px solid $panel-line;
+
+        &__photo {
+            width: 96px;
+            height: 96px;
+            flex: none;
+            object-fit: cover;
             border-radius: 50%;
-            padding: 4px;
-            background: linear-gradient(135deg, #38bdf8, #f472b6);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-            flex-shrink: 0;
-
-            .player-avatar {
-                width: 100%;
-                height: 100%;
-                border-radius: 50%;
-                object-fit: cover;
-                border: 4px solid #1e293b;
-            }
+            box-shadow: 0 0 0 3px $gold;
         }
-
-        .player-details {
-            text-align: left; // Align text to the left relative to avatar
-
-            .player-name {
-                margin: 0;
-                font-size: 2rem;
-                font-weight: 800;
-                color: white;
-                font-family: 'Montserrat', sans-serif;
-            }
-
-            .player-rank {
-                margin-top: 0.35rem;
-                font-size: 1.35rem;
-                font-weight: 600;
-                color: #38bdf8;
-                text-transform: uppercase;
-                letter-spacing: 1.5px;
-            }
+        &__name {
+            display: block;
+            font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1;
+        }
+        &__badge {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: $gold;
+            color: $ink;
+            font-size: 14px;
+            font-weight: 800;
         }
     }
 
-    .results-grid {
+    .poster-brackets {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 1.5rem;
-        width: 100%;
-        margin-bottom: 3rem;
-        z-index: 1;
-
-        .bracket-column {
-            background: rgba(30, 41, 59, 0.5);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 16px;
-            padding: 1.25rem;
-            width: 268px; // (600 - 2*32 padding - 24 gap) / 2
-            box-sizing: border-box;
-
-            h3 {
-                margin: 0 0 1rem;
-                font-size: 1rem;
-                font-weight: 700;
-                letter-spacing: 1.5px;
-                text-align: center;
-                padding-bottom: 0.5rem;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            }
-
-            &.cup h3 {
-                color: #fbbf24;
-            }
-
-            &.plate h3 {
-                color: #e2e8f0;
-            }
-
-            .bracket-content {
-                display: flex;
-                flex-direction: column;
-                gap: 1rem;
-
-                .rank-entry {
-                    .title {
-                        font-size: 0.75rem;
-                        font-weight: 600;
-                        color: #64748b;
-                        text-transform: uppercase;
-                        margin-bottom: 0.25rem;
-                    }
-
-                    .players {
-                        display: flex;
-                        flex-wrap: wrap;
-                        gap: 0.4rem;
-                        font-size: 0.9rem;
-                        font-weight: 500;
-
-                        span {
-                            background: rgba(255, 255, 255, 0.03);
-                            padding: 2px 8px;
-                            border-radius: 4px;
-                            border: 1px solid rgba(255, 255, 255, 0.05);
-                            white-space: nowrap;
-                            display: inline-block;
-
-                            &.highlight {
-                                background: rgba(56, 189, 248, 0.15);
-                                color: #38bdf8;
-                                border-color: rgba(56, 189, 248, 0.3);
-                                font-weight: 700;
-                                box-shadow: 0 0 15px rgba(56, 189, 248, 0.1);
-                            }
-                        }
-                    }
-
-                    /* Emphasis for Champions */
-                    &.rating-1,
-                    &.rating-5 {
-                        .players {
-                            font-size: 1rem;
-                            font-weight: 700;
-                        }
-                    }
-                }
-            }
-        }
+        gap: 14px;
+        flex: 1;
+        align-items: start;
     }
 
-    .image-footer {
-        margin-top: auto;
-        text-align: center;
-        width: 100%;
-        border-top: 1px solid rgba(255, 255, 255, 0.05);
-        padding-top: 1.5rem;
-        z-index: 1;
+    .poster-bracket {
+        display: grid;
+        gap: 14px;
+        padding: 18px 16px;
+        border-radius: 18px;
+        background: $panel;
+        border: 1px solid $panel-line;
 
-        p {
-            margin: 0;
-            font-size: 0.8rem;
-            color: #64748b;
+        &__title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            i { flex: 1; height: 2px; border-radius: 1px; }
         }
+        &__none { font-size: 14px; color: $muted; }
+    }
+    .poster-bracket--cup .poster-bracket__title { color: $gold; i { background: $gold; } }
+    .poster-bracket--plate .poster-bracket__title { color: $teal; i { background: $teal; } }
 
-        .social-tag {
-            margin-top: 0.5rem;
-            font-size: 0.85rem;
-            color: #38bdf8;
-            font-weight: 600;
-            letter-spacing: 0.5px;
+    .poster-entry {
+        display: grid;
+        gap: 2px;
+        small {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: $muted;
         }
+        &__names { display: grid; gap: 1px; }
+        &__names span { font-size: 17px; font-weight: 600; }
+
+        &--champ .poster-entry__names span {
+            font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.05;
+        }
+        .highlight {
+            justify-self: start;
+            padding: 0 8px;
+            border-radius: 6px;
+            background: $gold;
+            color: $ink;
+        }
+    }
+    .poster-bracket--cup .poster-entry--champ .poster-entry__names span:not(.highlight) { color: $gold; }
+    .poster-bracket--plate .poster-entry--champ .poster-entry__names span:not(.highlight) { color: $teal; }
+
+    .poster-foot {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 14px;
+        border-top: 1px solid $panel-line;
+        font-size: 13px;
+        color: $muted;
     }
 }

@@ -48,12 +48,29 @@ test('calculates ranks, generates chosen group count/method, and resets results'
     expect(store.getState().app).toMatchObject({ isGroupsGenerated: false, rankedPlayers: [], groups: { groupA: [], groupB: [] } });
 });
 
-test('theme toggling persists both transitions in cookies', () => {
-    const store = makeStore({ theme: 'dark' });
+test('theme preference defaults to following the device', () => {
+    expect(reducer(undefined, { type: 'init' }).theme).toBe('system');
+});
+
+test('theme toggling cycles system, light and dark and persists each choice', () => {
+    const store = makeStore({ theme: 'system' });
     store.dispatch(app.toggleTheme());
     expect(store.getState().app.theme).toBe('light');
     expect(document.cookie).toContain('ss_theme=light');
     store.dispatch(app.toggleTheme());
+    expect(store.getState().app.theme).toBe('dark');
+    expect(document.cookie).toContain('ss_theme=dark');
+    store.dispatch(app.toggleTheme());
+    expect(store.getState().app.theme).toBe('system');
+    expect(document.cookie).toContain('ss_theme=system');
+});
+
+test('setThemePreference stores a valid choice and ignores unknown values', () => {
+    const store = makeStore({ theme: 'system' });
+    store.dispatch(app.setThemePreference('dark'));
+    expect(store.getState().app.theme).toBe('dark');
+    expect(document.cookie).toContain('ss_theme=dark');
+    store.dispatch(app.setThemePreference('sepia'));
     expect(store.getState().app.theme).toBe('dark');
 });
 

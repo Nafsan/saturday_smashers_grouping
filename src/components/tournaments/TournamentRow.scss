@@ -1,0 +1,22 @@
+.date-block {
+    width: 44px;
+    flex: none;
+    padding: 5px 0 4px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    text-align: center;
+    line-height: 1;
+    small { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+    b { font-family: var(--font-display); font-size: 21px; }
+}
+
+.video-mark {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+}

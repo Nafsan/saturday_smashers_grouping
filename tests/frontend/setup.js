@@ -1,5 +1,9 @@
 import '@testing-library/jest-dom';
 import { cleanup } from '@testing-library/react';
+import { TextEncoder, TextDecoder } from 'node:util';
+
+// React Router 7 needs these Web APIs, which jsdom does not provide.
+Object.assign(globalThis, { TextEncoder, TextDecoder });
 
 process.env.VITE_API_URL = 'http://localhost:8000';
 process.env.VITE_ADMIN_PASSWORD = 'test-admin-only';

@@ -28,7 +28,7 @@ module.exports = {
         './src/store/appSlice.js': { statements: 90, branches: 80, functions: 90, lines: 90 },
         ...Object.fromEntries([
             'ManagePlayers', 'LoginDialog', 'PasswordDialog', 'ThemeToggle', 'VideoGrid',
-            'VideoPlayer', 'HeroSection', 'SmartDateRangeSelector', 'UnofficialTournamentDialog',
+            'VideoPlayer', 'SmartDateRangeSelector', 'UnofficialTournamentDialog',
         ].map(name => [`./src/components/${name}.jsx`, { statements: 80, branches: 70, functions: 80, lines: 80 }])),
         './src/context/ToastContext.jsx': { statements: 90, branches: 70, functions: 90, lines: 90 },
     },

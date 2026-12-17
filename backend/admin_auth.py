@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
 from admin_identity import approved_identity
-from admin_sessions import AdminAccount, authenticate_session, create_session, revoke_session
+from admin_sessions import SESSION_LIFETIME, AdminAccount, authenticate_session, create_session, revoke_session
 from database import Base, get_db
 
 router = APIRouter(prefix='/auth', tags=['authentication'])
@@ -124,7 +124,7 @@ async def callback(request: Request, db: AsyncSession = Depends(get_db)):
     token = await create_session(db, admin.id)
     response = RedirectResponse(settings['FRONTEND_ORIGIN'].rstrip('/') + '/?auth=success', status_code=303)
     response.delete_cookie(STATE_COOKIE, **cookie_options())
-    response.set_cookie(SESSION_COOKIE, token, max_age=8 * 3600, **cookie_options())
+    response.set_cookie(SESSION_COOKIE, token, max_age=int(SESSION_LIFETIME.total_seconds()), **cookie_options())
     return response
 
 

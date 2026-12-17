@@ -90,13 +90,19 @@ export const getThemeCookie = () => {
 export const isAdminAuthenticated = () => serverSessionActive;
 
 // Session status is only a UI hint; the server authorizes each write.
+// Only a definitive answer changes it: transient failures (network errors,
+// 5xx while the backend wakes up, unreadable bodies) keep the last known state.
 let serverSessionActive = false;
 export const refreshAdminSession = async () => {
     try {
         const response = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/auth/session`, { credentials: 'same-origin' });
-        serverSessionActive = response.ok && (await response.json()).authenticated === true;
+        if (response.status === 401 || response.status === 403) {
+            serverSessionActive = false;
+        } else if (response.ok) {
+            serverSessionActive = (await response.json()).authenticated === true;
+        }
     } catch {
-        serverSessionActive = false;
+        // Keep the last known state; the next check will settle it.
     }
     window.dispatchEvent(new Event('authStatusChanged'));
     return serverSessionActive;

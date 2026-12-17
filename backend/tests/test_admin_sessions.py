@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from admin_sessions import create_session, authenticate_session, revoke_session
+from admin_sessions import SESSION_LIFETIME, create_session, authenticate_session, revoke_session
 
 NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
@@ -15,8 +15,11 @@ async def test_create_stores_only_hash_and_expiry():
     record = db.add.call_args.args[0]
     assert token and token != record.token_hash
     assert record.admin_id == 7
-    assert record.expires_at == NOW + timedelta(hours=8)
+    assert record.expires_at == NOW + timedelta(days=30)
     db.commit.assert_awaited_once()
+
+def test_session_lifetime_is_thirty_days():
+    assert SESSION_LIFETIME == timedelta(days=30)
 
 @pytest.mark.asyncio
 async def test_authentication_requires_live_session_and_active_admin():

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 import httpx
 from typing import Dict, Any
 
@@ -14,6 +14,11 @@ import hashlib
 import asyncio
 import logging
 from typing import Dict, Any, Optional
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from admin_auth import require_admin
+from database import get_db
 
 logger = logging.getLogger(__name__)
 
@@ -263,7 +268,14 @@ async def youtube_playlist(list_id: str):
             logger.error(f"YouTube playlist error: {str(e)}")
             raise HTTPException(status_code=500, detail=f"Failed to fetch YouTube playlist: {str(e)}")
 
-@router.get("/proxy")
+async def authorize_force_refresh(request: Request, force_refresh: bool = False,
+                                  db: AsyncSession = Depends(get_db)):
+    """Cached reads are public; bypassing the cache requires an admin session."""
+    if force_refresh:
+        await require_admin(request, db)
+
+
+@router.get("/proxy", dependencies=[Depends(authorize_force_refresh)])
 async def proxy_ranking(url: str, force_refresh: bool = False):
     """
     Proxy a request to the BTTF website with 1-year caching.

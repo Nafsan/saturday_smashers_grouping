@@ -10,6 +10,9 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, select
 from database import Base
 
+# Applies to both the stored session expiry and the browser cookie Max-Age.
+SESSION_LIFETIME = timedelta(days=30)
+
 
 class AdminAccount(Base):
     __tablename__ = "admin_accounts"
@@ -37,7 +40,7 @@ async def create_session(db, admin_id, *, now=None):
     now = now or datetime.now(timezone.utc)
     token = secrets.token_urlsafe(32)
     db.add(AdminSession(token_hash=_digest(token), admin_id=admin_id,
-                        expires_at=now + timedelta(hours=8)))
+                        expires_at=now + SESSION_LIFETIME))
     await db.commit()
     return token
 

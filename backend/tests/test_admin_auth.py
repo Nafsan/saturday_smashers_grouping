@@ -105,3 +105,34 @@ async def test_other_request_queries_are_not_changed():
     scope = {'type':'http','method':'GET','path':'/players','query_string':b'page=2','headers':[]}
     await redact_oauth_callback_query(Request(scope), AsyncMock(return_value=object()))
     assert scope['query_string'] == b'page=2'
+
+async def test_successful_callback_sets_session_cookie_for_full_session_lifetime(settings, monkeypatch):
+    import admin_auth
+    from admin_sessions import SESSION_LIFETIME
+    request = Request({'type':'http', 'method':'GET', 'path':'/', 'query_string':b'state=state&code=x',
+                       'headers':[(b'cookie', b'ss_oauth_state=state')]})
+    attempt = MagicMock(expires_at=datetime.now(timezone.utc) + timedelta(minutes=1), nonce='expected', verifier='verifier')
+    admin = MagicMock(id=3, active=True, google_sub='sub-1')
+    attempt_result, admin_result = MagicMock(), MagicMock()
+    attempt_result.scalar_one_or_none.return_value = attempt
+    admin_result.scalar_one_or_none.return_value = admin
+    db = MagicMock()
+    db.execute = AsyncMock(side_effect=[attempt_result, admin_result])
+    db.delete = AsyncMock()
+    db.commit = AsyncMock()
+    token_response = MagicMock()
+    token_response.json.return_value = {'id_token':'token'}
+    client = MagicMock()
+    client.post = AsyncMock(return_value=token_response)
+    context = MagicMock()
+    context.__aenter__ = AsyncMock(return_value=client)
+    context.__aexit__ = AsyncMock(return_value=False)
+    monkeypatch.setattr(admin_auth.httpx, 'AsyncClient', lambda **kwargs: context)
+    monkeypatch.setattr(admin_auth, 'run_in_threadpool', AsyncMock(return_value={'nonce':'expected', 'email':'admin@example.test'}))
+    monkeypatch.setattr(admin_auth, 'approved_identity', lambda claims, allowed: ('sub-1', 'admin@example.test'))
+    monkeypatch.setattr(admin_auth, 'create_session', AsyncMock(return_value='session-token'))
+    response = await callback(request, db)
+    session_cookie = next(value for key, value in response.raw_headers
+                          if key == b'set-cookie' and value.startswith(b'ss_session='))
+    assert f'Max-Age={int(SESSION_LIFETIME.total_seconds())}'.encode() in session_cookie
+    assert int(SESSION_LIFETIME.total_seconds()) == 30 * 24 * 3600

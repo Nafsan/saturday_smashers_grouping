@@ -40,6 +40,7 @@ import {
 } from '@mui/material';
 import { fetchRankingProxy } from '../api/client';
 import { parseNationalRankingHTML } from '../logic/nationalRankingParser';
+import { isAdminAuthenticated, refreshAdminSession } from '../utils/cookieUtils';
 import ThemeToggle from './ThemeToggle';
 import './NationalRanking.scss';
 
@@ -71,6 +72,14 @@ const NationalRanking = () => {
     // Player Details Dialog State
     const [selectedPlayer, setSelectedPlayer] = useState(null);
     const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+    const [isAdmin, setIsAdmin] = useState(isAdminAuthenticated());
+
+    useEffect(() => {
+        const syncAdmin = () => setIsAdmin(isAdminAuthenticated());
+        window.addEventListener('authStatusChanged', syncAdmin);
+        refreshAdminSession();
+        return () => window.removeEventListener('authStatusChanged', syncAdmin);
+    }, []);
 
     useEffect(() => {
         const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -241,10 +250,12 @@ const NationalRanking = () => {
                             <BarChart3 size={18} />
                             <span>Comparison View ({comparePlayers.length})</span>
                         </button>
-                        <button className="action-btn refresh-btn" onClick={handleRefreshAll} disabled={loading}>
-                            {loading ? <Loader2 className="spin" size={18} /> : <RefreshCw size={18} />}
-                            <span>Refresh Data</span>
-                        </button>
+                        {isAdmin && (
+                            <button className="action-btn refresh-btn" onClick={handleRefreshAll} disabled={loading}>
+                                {loading ? <Loader2 className="spin" size={18} /> : <RefreshCw size={18} />}
+                                <span>Refresh Data</span>
+                            </button>
+                        )}
                     </div>
                 </div>
 

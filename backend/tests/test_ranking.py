@@ -1,6 +1,7 @@
 """Ranking proxy cache/failure paths and YouTube parsers, using synthetic responses."""
 import json
 from pathlib import Path
+from unittest.mock import AsyncMock
 
 import httpx
 import pytest
@@ -139,3 +140,51 @@ async def test_playlist_reports_upstream_http_failure(mock_http):
     with pytest.raises(HTTPException) as error:
         await api.youtube_playlist("playlist")
     assert error.value.status_code == 500
+
+
+def cache_ranking(html="Cached", timestamp=None):
+    import time
+    Path(api.get_cache_path(URL)).write_text(json.dumps({"html": html, "timestamp": timestamp or time.time()}))
+
+
+async def test_anyone_can_read_cached_rankings(client, mock_http):
+    cache_ranking()
+    result = await client.get("/ranking/proxy", params={"url": URL})
+    assert result.status_code == 200
+    assert result.json() == {"html": "Cached", "cached": True}
+    mock_http.get.assert_not_awaited()
+
+
+async def test_anyone_can_fetch_rankings_that_are_not_cached(client, mock_http):
+    mock_http.get.return_value = response("Fresh")
+    result = await client.get("/ranking/proxy", params={"url": URL})
+    assert result.json() == {"html": "Fresh", "cached": False}
+
+
+async def test_forced_refresh_requires_admin_session(client, mock_http):
+    cache_ranking()
+    result = await client.get("/ranking/proxy", params={"url": URL, "force_refresh": "true"})
+    assert result.status_code == 401
+    mock_http.get.assert_not_awaited()
+
+
+async def test_forced_refresh_rejects_invalid_session(client, mock_http, monkeypatch):
+    import admin_auth
+    monkeypatch.setattr(admin_auth, "authenticate_session", AsyncMock(return_value=None))
+    cache_ranking()
+    result = await client.get("/ranking/proxy", params={"url": URL, "force_refresh": "true"},
+                              cookies={"ss_session": "expired"})
+    assert result.status_code == 401
+    mock_http.get.assert_not_awaited()
+
+
+async def test_admin_can_force_refresh(client, mock_http, monkeypatch):
+    import admin_auth
+    from types import SimpleNamespace
+    monkeypatch.setattr(admin_auth, "authenticate_session", AsyncMock(return_value=SimpleNamespace(active=True)))
+    cache_ranking("Old")
+    mock_http.get.return_value = response("New")
+    result = await client.get("/ranking/proxy", params={"url": URL, "force_refresh": "true"},
+                              cookies={"ss_session": "valid"})
+    assert result.json() == {"html": "New", "cached": False}
+    mock_http.get.assert_awaited_once()

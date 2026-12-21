@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Search, PlaySquare, Share2, Pencil, FileText } from 'lucide-react';
 import TournamentRow from '../components/tournaments/TournamentRow';
@@ -46,6 +46,16 @@ const HistoryPage = () => {
         && (!q || t.ranks.some(r => r.players.some(p => p.toLowerCase().includes(q))) || (t.description || '').toLowerCase().includes(q)));
     const shown = rows.slice(0, Math.max(limit, linked ? rows.findIndex(t => t.date === linked) + 1 : 0));
 
+    // A link to one tournament (Home's "Full standings", a shared link) scrolls to it. Coming back with
+    // Back keeps the member's own position instead, which the app shell restores.
+    const navigationType = useNavigationType();
+    const { key } = useLocation();
+    const jumpToLinked = linked && (navigationType !== 'POP' || key === 'default');
+    useEffect(() => {
+        if (!jumpToLinked) return;
+        document.getElementById(`tournament-${linked}`)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    }, [jumpToLinked, linked, sorted.length]);
+
     const toggle = (t) => setOpen(prev => { const next = new Set(prev); next.has(t.date) ? next.delete(t.date) : next.add(t.date); return next; });
 
     const months = [];
@@ -81,7 +91,7 @@ const HistoryPage = () => {
                     <h2 id={`m-${month.label}`} className="section-label">{month.label}</h2>
                     <div className="card flush"><div className="list">
                         {month.items.map(t => (
-                            <div key={t.id} className="history-item">
+                            <div key={t.id} id={`tournament-${t.date}`} className="history-item">
                                 <TournamentRow tournament={t} onToggle={toggle} expanded={open.has(t.date)} />
                                 {open.has(t.date) && (
                                     <div className="history-item__detail">

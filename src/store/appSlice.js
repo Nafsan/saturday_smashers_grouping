@@ -13,6 +13,7 @@ import {
     fetchTrophyLeaderboard
 } from '../api/client';
 import { getThemeCookie, setThemeCookie } from '../utils/cookieUtils';
+import { THEME_PREFERENCES, nextThemePreference } from '../theme/tokens';
 
 // Async Thunks
 export const fetchPlayersAsync = createAsyncThunk(
@@ -128,7 +129,7 @@ const initialState = {
     groupGenerationMethod: 'snake', // 'snake' | 'random'
     status: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
     error: null,
-    theme: typeof window !== 'undefined' ? (getThemeCookie() || 'dark') : 'dark',
+    theme: THEME_PREFERENCES.includes(getThemeCookie()) ? getThemeCookie() : 'system',
     fundSettings: null,
     daysPlayedData: [],
     fundStatus: 'idle', // 'idle' | 'loading' | 'succeeded'
@@ -211,10 +212,13 @@ export const appSlice = createSlice({
             state.rankedPlayers = [];
         },
         toggleTheme: (state) => {
-            state.theme = state.theme === 'dark' ? 'light' : 'dark';
-            if (typeof window !== 'undefined') {
-                setThemeCookie(state.theme);
-            }
+            state.theme = nextThemePreference(state.theme);
+            setThemeCookie(state.theme);
+        },
+        setThemePreference: (state, action) => {
+            if (!THEME_PREFERENCES.includes(action.payload)) return;
+            state.theme = action.payload;
+            setThemeCookie(state.theme);
         }
     },
     extraReducers: (builder) => {
@@ -318,7 +322,7 @@ export const appSlice = createSlice({
     },
 });
 
-export const { togglePlayerSelection, calculateRanks, generateGroupsAction, resetGroups, setTournamentDate, addNewPlayer, addTemporaryPlayer, clearDraftState, toggleTheme, setGroupGenerationMethod } = appSlice.actions;
+export const { togglePlayerSelection, calculateRanks, generateGroupsAction, resetGroups, setTournamentDate, addNewPlayer, addTemporaryPlayer, clearDraftState, toggleTheme, setThemePreference, setGroupGenerationMethod } = appSlice.actions;
 
 // Selectors
 export const selectAllPlayerNames = (state) => {

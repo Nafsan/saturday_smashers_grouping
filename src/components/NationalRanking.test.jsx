@@ -77,6 +77,63 @@ describe('ranking page behavior', () => {
         expect(await screen.findByText('Alice')).toBeInTheDocument();
     });
 
+    test('on phones each player shows the points they earned in every tournament', async () => {
+        const width = window.innerWidth;
+        window.innerWidth = 375;
+        parseNationalRankingHTML.mockReturnValue([
+            { Pos: '1', Players: 'Alice', 'S.N.': '10', 'Cup A': '60', 'Open B': '', 'Total Point': '100' },
+            { Pos: '2', Players: 'Bob', 'S.N.': '11', 'Cup A': '40', 'Open B': '40', 'Total Point': '80' },
+        ]);
+        await renderPage();
+        expect(screen.queryByRole('table')).not.toBeInTheDocument();
+        const alice = screen.getByLabelText('Points by tournament for Alice');
+        expect(alice).toHaveTextContent('Cup A60');
+        expect(alice).toHaveTextContent('Open B–');
+        expect(screen.getByLabelText('Points by tournament for Bob')).toHaveTextContent('Open B40');
+        fireEvent.click(screen.getByText('Bob'));
+        expect(await screen.findByRole('dialog')).toHaveTextContent('Tournament Breakdown');
+        window.innerWidth = width;
+    });
+
+    test.each([['desktop', 1024], ['phone', 375]])('a searched player keeps their real position on %s, in the list and details', async (_, w) => {
+        const width = window.innerWidth;
+        window.innerWidth = w;
+        // The federation lists have no position column, only list order.
+        parseNationalRankingHTML.mockReturnValue(['Alice', 'Bob', 'Cara', 'Nafsan'].map((name, i) => ({ 'S.N.': String(i + 1), Players: name, 'Cup A': '10', 'Total Point': String(100 - i) })));
+        render(<NationalRanking />);
+        await screen.findByText('Alice');
+        fireEvent.change(screen.getByPlaceholderText(/search by player name/i), { target: { value: 'nafs' } });
+        const pos = document.querySelector('.nr-pos');
+        expect(pos).toHaveTextContent('4');
+        expect(pos).not.toHaveClass('r1');
+        fireEvent.click(screen.getByText('Nafsan'));
+        expect(await screen.findByRole('dialog')).toHaveTextContent('#4');
+        window.innerWidth = width;
+    });
+
+    test('the search box has a single clear button', async () => {
+        await renderPage();
+        const input = screen.getByPlaceholderText(/search by player name/i);
+        // type="search" adds the browser's own clear (×) next to ours.
+        expect(input).toHaveAttribute('type', 'text');
+        expect(input).toHaveAttribute('inputmode', 'search');
+    });
+
+    test('long lists show 50 players at a time, and a search starts again from the top', async () => {
+        const many = Array.from({ length: 120 }, (_, i) => ({ Pos: String(i + 1), Players: `Player ${i + 1}`, 'Cup A': '10', 'Total Point': String(500 - i) }));
+        parseNationalRankingHTML.mockReturnValue(many);
+        render(<NationalRanking />);
+        await screen.findByText('Player 1');
+        expect(screen.queryByText('Player 51')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Show 50 more (70 left)' }));
+        expect(screen.getByText('Player 100')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Show 20 more (20 left)' }));
+        expect(screen.getByText('Player 120')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /more \(/ })).not.toBeInTheDocument();
+        fireEvent.change(screen.getByPlaceholderText(/search by player name/i), { target: { value: 'player' } });
+        expect(screen.queryByText('Player 51')).not.toBeInTheDocument();
+    });
+
     test('renders tournament columns and filters players by name', async () => {
         await renderPage();
         expect(screen.getByRole('columnheader', { name: 'Cup A' })).toBeInTheDocument();

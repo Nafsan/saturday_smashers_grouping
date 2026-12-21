@@ -1,0 +1,7 @@
+.players-page__grid {
+    list-style: none;
+    @media (min-width: 700px) { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); column-gap: 24px; }
+    .row { border-top: 1px solid var(--line); }
+}
+
+.avatar--guest { background: var(--surface-2); color: var(--muted); }

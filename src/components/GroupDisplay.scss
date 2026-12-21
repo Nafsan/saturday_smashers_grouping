@@ -82,17 +82,15 @@
             &:hover {
                 background-color: var(--bg-surface);
                 border-color: var(--accent-primary);
-                transform: translateY(-2px);
                 box-shadow: var(--shadow-sm);
             }
 
             &.primary {
-                background: var(--gradient-primary);
-                color: white;
+                background: var(--accent);
+                color: var(--on-accent);
                 border: none;
 
                 &:hover {
-                    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
                     filter: brightness(1.1);
                 }
             }
@@ -375,7 +373,7 @@
     .groups-export-wrapper.capturing {
         width: 1000px !important;
         min-width: 1000px !important;
-        background-color: #0f172a !important;
+        background-color: var(--bg) !important; // match the theme so exported text stays readable
         padding: 3rem !important;
         border-radius: 24px !important;
 
@@ -398,7 +396,7 @@
         min-width: 1100px !important;
         grid-template-columns: 1fr 1fr !important;
         gap: 3rem !important;
-        background-color: #0f172a !important;
+        background-color: var(--bg) !important; // match the theme so exported text stays readable
         padding: 3rem !important;
         border-radius: 24px !important;
     }
@@ -406,7 +404,7 @@
     .rankings-summary.capturing {
         width: 900px !important;
         min-width: 900px !important;
-        background-color: #0f172a !important;
+        background-color: var(--bg) !important; // match the theme so exported text stays readable
         padding: 3rem !important;
         border-radius: 24px !important;
 
@@ -415,3 +413,11 @@
         }
     }
 }
+
+// The app shell already has the theme control.
+.group-display .theme-toggle { display: none; }
+
+.group-display .actions-bar .icon-btn { width: auto; height: auto; min-height: var(--tap); border-radius: var(--radius-md); }
+
+.group-display .header h2,
+.group-display h3 { font-family: var(--font-display); letter-spacing: 0.01em; }

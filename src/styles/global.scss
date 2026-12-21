@@ -1,100 +1,121 @@
+@use 'ui';
+
+// ---------------------------------------------------------------------------
+// Design tokens. The palette values must match src/theme/tokens.js
+// (src/theme/tokens.test.js checks this). Layout: phone-first, one accent,
+// condensed scoreboard numerals for results and money.
+// ---------------------------------------------------------------------------
 :root {
-  // Brand Colors
-  --accent-primary: #38bdf8;
-  /* Sky 400 */
-  --accent-secondary: #818cf8;
-  /* Indigo 400 */
-  --accent-success: #4ade80;
-  /* Green 400 */
-  --accent-warning: #fbbf24;
-  /* Amber 400 */
-  --accent-danger: #f43f5e;
-  /* Rose 400 */
-  --accent-primary-rgb: 56, 189, 248;
-  --overlay-dark: rgba(0, 0, 0, 0.8);
-
-  // Dark Theme (Default)
-  --bg-primary: #0f172a;
-  /* Slate 900 */
-  --bg-secondary: #1e293b;
-  /* Slate 800 */
-  --bg-card: #1e293b;
-  --bg-surface: #334155;
-  /* Slate 700 */
-  --bg-surface-soft: rgba(51, 65, 85, 0.5);
-
-  --text-primary: #f8fafc;
-  /* Slate 50 */
-  --text-secondary: #94a3b8;
-  /* Slate 400 */
-  --text-muted: #64748b;
-  /* Slate 500 */
-
-  --border-subtle: rgba(255, 255, 255, 0.05);
-  --border-main: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.2);
-
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-
-  --glass-bg: rgba(30, 41, 59, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.1);
-
-  --gradient-primary: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-  --gradient-warning: linear-gradient(135deg, #f59e0b, #d97706);
-  --gradient-success: linear-gradient(135deg, #22c55e, #16a34a);
-  --gradient-surface: linear-gradient(180deg, rgba(30, 41, 59, 0.4) 0%, transparent 100%);
-
-  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --tap: 44px;
   --transition-fast: 0.15s ease;
-  --transition-main: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-main: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  // Legacy names kept as aliases so existing component styles follow the new palette.
+  --accent-primary: var(--accent);
+  --accent-secondary: var(--accent);
+  --accent-success: var(--pos);
+  --accent-warning: var(--ball);
+  --accent-danger: var(--neg);
+  --accent-error: var(--neg);
+  --overlay-dark: var(--scrim);
+  --bg-primary: var(--bg);
+  --bg-default: var(--bg);
+  --bg-secondary: var(--surface-2);
+  --bg-card: var(--surface);
+  --bg-paper: var(--surface);
+  --bg-card-soft: var(--surface-2);
+  --bg-surface: var(--surface-2);
+  --bg-surface-soft: var(--surface-2);
+  --bg-surface-hover: var(--surface-2);
+  --bg-hover: var(--surface-2);
+  --bg-surface-elevated: var(--line);
+  --text-primary: var(--fg);
+  --text-secondary: var(--muted);
+  --text-muted: var(--muted);
+  --border-subtle: var(--line);
+  --border-main: var(--line);
+  --border-strong: var(--muted);
+  --border-color: var(--line);
+  --glass-bg: var(--surface);
+  --glass-border: var(--line);
+  --glass-blur: 12px;
+  --gradient-primary: linear-gradient(135deg, var(--accent), var(--accent));
+  --gradient-success: linear-gradient(135deg, var(--pos), var(--pos));
+  --gradient-warning: linear-gradient(135deg, var(--ball), var(--ball));
+  --gradient-surface: linear-gradient(180deg, var(--surface-2) 0%, transparent 100%);
 }
 
+:root,
 [data-theme="light"] {
-  --accent-primary: #0284c7;
-  /* Sky 600 */
-  --accent-secondary: #4f46e5;
-  /* Indigo 600 */
-  --accent-success: #16a34a;
-  /* Green 600 */
-  --accent-warning: #d97706;
-  /* Amber 600 */
-  --accent-danger: #e11d48;
-  /* Rose 600 */
-  --accent-primary-rgb: 37, 99, 235;
-  --overlay-dark: rgba(0, 0, 0, 0.4);
+  --bg: #F3F5F9;
+  --surface: #FFFFFF;
+  --surface-2: #EBEFF5;
+  --line: #DCE2EB;
+  --fg: #0D1625;
+  --muted: #5A6679;
+  --accent: #1D4ED8;
+  --accent-soft: #E3EAFD;
+  --on-accent: #FFFFFF;
+  --hero: #1D4ED8;
+  --ball: #EA6A12;
+  --ball-soft: #FDEBDD;
+  --pos: #12804A;
+  --pos-soft: #DDF3E7;
+  --neg: #CC3434;
+  --neg-soft: #FBE3E3;
+  --gold: #B8860B;
+  --silver: #7D8899;
+  --bronze: #A65A22;
+  --chart-a: #1D4ED8;
+  --chart-b: #EA6A12;
+  --chart-c: #7C3AED;
+  --chart-d: #0E9384;
+  --accent-primary-rgb: 29, 78, 216;
+  --scrim: rgba(8, 13, 23, 0.45);
+  --shadow-sm: 0 1px 2px rgba(13, 22, 37, 0.06);
+  --shadow-md: 0 1px 2px rgba(13, 22, 37, 0.06), 0 8px 24px rgba(13, 22, 37, 0.07);
+  --shadow-lg: 0 2px 4px rgba(13, 22, 37, 0.06), 0 16px 40px rgba(13, 22, 37, 0.1);
+  --shadow-xl: var(--shadow-lg);
+  color-scheme: light;
+}
 
-  --bg-primary: #f1f5f9;
-  /* Slate 100 */
-  --bg-secondary: #e2e8f0;
-  /* Slate 200 */
-  --bg-card: #ffffff;
-  --bg-surface: #cbd5e1;
-  /* Slate 300 */
-  --bg-surface-soft: rgba(203, 213, 225, 0.4);
-  --bg-surface-elevated: #94a3b8;
-  /* Slate 400 */
-
-  --text-primary: #0f172a;
-  /* Slate 900 */
-  --text-secondary: #334155;
-  /* Slate 800 */
-  --text-muted: #576b85;
-  /* Darker Slate */
-
-  --border-subtle: rgba(15, 23, 42, 0.05);
-  --border-main: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(15, 23, 42, 0.2);
-
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.12), 0 2px 4px -2px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.15), 0 4px 6px -4px rgba(15, 23, 42, 0.1);
-
-  --glass-bg: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(15, 23, 42, 0.08);
-
-  --gradient-surface: linear-gradient(180deg, rgba(226, 232, 240, 0.5) 0%, transparent 100%);
+[data-theme="dark"] {
+  --bg: #080D17;
+  --surface: #111A2A;
+  --surface-2: #18233A;
+  --line: #233049;
+  --fg: #E7ECF4;
+  --muted: #8E9AB0;
+  --accent: #6E98FF;
+  --accent-soft: #1A2B55;
+  --on-accent: #07101F;
+  --hero: #2347B8;
+  --ball: #FF8B3D;
+  --ball-soft: #3A2414;
+  --pos: #3FD68D;
+  --pos-soft: #12301F;
+  --neg: #FF7070;
+  --neg-soft: #3A1818;
+  --gold: #F0C04A;
+  --silver: #B9C3D1;
+  --bronze: #DD8C4F;
+  --chart-a: #6E98FF;
+  --chart-b: #FF8B3D;
+  --chart-c: #B794FF;
+  --chart-d: #3CCFBE;
+  --accent-primary-rgb: 110, 152, 255;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 44px rgba(0, 0, 0, 0.45);
+  --shadow-xl: var(--shadow-lg);
+  color-scheme: dark;
 }
 
 * {
@@ -115,6 +136,28 @@ body {
   color: var(--text-primary);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 button {

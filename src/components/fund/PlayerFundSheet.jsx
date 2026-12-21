@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Dialog, useMediaQuery } from '@mui/material';
 import { X } from 'lucide-react';
 import { balanceStatus, formatMoney } from '../../logic/fundBalances';
 import { usePlayerFund } from '../../hooks/usePlayerFund';
+import { prefetchPlayerExpenses } from '../../api/playerExpensesCache';
 import PlayerFundView from './PlayerFundView';
 import './PlayerFund.scss';
 
@@ -13,6 +14,9 @@ import './PlayerFund.scss';
 const PlayerFundSheet = ({ row, view, onViewChange, onClose }) => {
     const phone = useMediaQuery('(max-width:699px)');
     const fund = usePlayerFund(row?.player_name, row);
+    // The overview shows at once from the row we already have; payments load with it (for Last paid),
+    // and expenses, the slowest, start loading now in the background so the Expenses tab is ready.
+    useEffect(() => { prefetchPlayerExpenses(row?.player_id); }, [row?.player_id]);
     if (!row) return null;
     const s = balanceStatus(row.current_balance);
     return (

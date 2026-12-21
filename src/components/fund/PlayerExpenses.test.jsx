@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PlayerExpenses from './PlayerExpenses';
 import { fetchPlayerTournamentCosts, fetchPlayerMiscCosts } from '../../api/client';
+import { prefetchPlayerExpenses, clearExpensesCache } from '../../api/playerExpensesCache';
 
 jest.mock('../../api/client', () => ({ fetchPlayerTournamentCosts: jest.fn(), fetchPlayerMiscCosts: jest.fn() }));
 
@@ -16,6 +17,7 @@ const misc = (page, total_pages = 2) => ({
 });
 
 beforeEach(() => {
+    clearExpensesCache();
     fetchPlayerTournamentCosts.mockImplementation(async (id, page) => tourney(page));
     fetchPlayerMiscCosts.mockImplementation(async (id, page) => misc(page));
 });
@@ -66,4 +68,12 @@ test('a failed page change is logged and keeps the current page', async () => {
     await waitFor(() => expect(error).toHaveBeenCalledWith('Error loading tournament costs:', expect.any(Error)));
     expect(tournaments).toHaveTextContent('12 Dec 2026');
     error.mockRestore();
+});
+
+test('uses expenses already fetched in the background, without asking the server again', async () => {
+    prefetchPlayerExpenses(7);
+    render(<PlayerExpenses playerId={7} />);
+    expect(await screen.findByRole('region', { name: 'Tournament costs' })).toHaveTextContent('12 Dec 2026');
+    expect(fetchPlayerTournamentCosts).toHaveBeenCalledTimes(1);
+    expect(fetchPlayerMiscCosts).toHaveBeenCalledTimes(1);
 });

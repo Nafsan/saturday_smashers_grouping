@@ -4,8 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { useMediaQuery } from '@mui/material';
 import PlayerFundSheet from './PlayerFundSheet';
 import { usePlayerFund } from '../../hooks/usePlayerFund';
+import { prefetchPlayerExpenses } from '../../api/playerExpensesCache';
 
 jest.mock('../../hooks/usePlayerFund', () => ({ usePlayerFund: jest.fn() }));
+jest.mock('../../api/playerExpensesCache', () => ({ prefetchPlayerExpenses: jest.fn() }));
 jest.mock('@mui/material', () => ({ ...jest.requireActual('@mui/material'), useMediaQuery: jest.fn() }));
 jest.mock('./PlayerFundView', () => ({ fund, view, onViewChange, label }) => (
     <div aria-label={label} role="region">
@@ -46,4 +48,10 @@ test('on phones it is a bottom sheet with a grab handle, and Close closes it', a
 test('renders nothing without a player', () => {
     render(<PlayerFundSheet row={null} view={null} onViewChange={jest.fn()} onClose={jest.fn()} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('opens on the overview straight away and loads expenses in the background', () => {
+    render(<PlayerFundSheet row={row} view={null} onViewChange={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.getByRole('region', { name: 'Fahim’s fund' })).toHaveTextContent('view:overview');
+    expect(prefetchPlayerExpenses).toHaveBeenCalledWith(7);
 });

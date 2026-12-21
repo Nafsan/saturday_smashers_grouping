@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pagination } from '@mui/material';
 import { fetchPlayerTournamentCosts, fetchPlayerMiscCosts } from '../../api/client';
+import { loadFirstExpensesPage } from '../../api/playerExpensesCache';
 import { formatMoney } from '../../logic/fundBalances';
 import { formatLongDate, monthShort, dayOfMonth } from '../../utils/dates';
 
@@ -14,11 +15,12 @@ const PlayerExpenses = ({ playerId }) => {
     const [status, setStatus] = useState('loading');
     const request = useRef(0);
 
-    const loadAll = useCallback(async () => {
+    // The first page usually arrives from the prefetch started when the player's sheet opened.
+    const loadAll = useCallback(async ({ fresh = false } = {}) => {
         const id = ++request.current;
         setStatus('loading');
         try {
-            const [t, o] = await Promise.all([fetchPlayerTournamentCosts(playerId, 1), fetchPlayerMiscCosts(playerId, 1)]);
+            const [t, o] = await loadFirstExpensesPage(playerId, { fresh });
             if (id !== request.current) return;
             setTournaments(t);
             setOthers(o);
@@ -36,7 +38,7 @@ const PlayerExpenses = ({ playerId }) => {
 
     if (status === 'loading') return <div className="fund-panel__state" role="status">Loading expenses…</div>;
     if (status === 'failed') {
-        return <div className="fund-panel__state"><b>Couldn’t load expenses</b><button type="button" className="btn sec sm" onClick={loadAll}>Try again</button></div>;
+        return <div className="fund-panel__state"><b>Couldn’t load expenses</b><button type="button" className="btn sec sm" onClick={() => loadAll({ fresh: true })}>Try again</button></div>;
     }
 
     return (

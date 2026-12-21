@@ -91,10 +91,10 @@ const StatsTab = ({ player, stats }) => {
                 <div className="card-h wrap"><h2><BarChart3 size={18} aria-hidden="true" /> Performance trend</h2><RangeToggle value={range} onChange={setRange} /></div>
                 <div className="chart-box">
                     <ResponsiveContainer width="100%" height={260}>
-                        <LineChart data={trendData(stats, range)} margin={{ top: 8, right: 12, bottom: 4, left: -16 }}>
+                        <LineChart data={trendData(stats, range)} margin={{ top: 14, right: 12, bottom: 4, left: -16 }}>
                             <CartesianGrid strokeDasharray="3 4" stroke="var(--line)" />
                             <XAxis dataKey="date" tickFormatter={formatShortDay} stroke="var(--muted)" fontSize={11} minTickGap={24} />
-                            <YAxis reversed domain={[1, 8]} ticks={[1, 4, 8]} stroke="var(--muted)" fontSize={11} />
+                            <YAxis reversed domain={[1, 8]} ticks={[1, 4, 8]} interval={0} allowDataOverflow stroke="var(--muted)" fontSize={11} />
                             <Tooltip labelFormatter={formatShortDay} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 10, color: 'var(--fg)' }} />
                             <Line type="monotone" dataKey="rating" stroke="var(--accent)" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
                         </LineChart>

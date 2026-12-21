@@ -13,6 +13,8 @@ const actions = (over = {}) => ({
     openAddPlayer: jest.fn(), openResults: jest.fn(), ...over,
 });
 
+const Crash = () => { throw new Error('history exploded'); };
+
 const renderAt = (path, over) => {
     const entries = Array.isArray(path) ? path : [path];
     const a = actions(over);
@@ -29,6 +31,7 @@ const renderAt = (path, over) => {
                     <Route path="/players/:slug" element={<p>Player page</p>} />
                     <Route path="/national-ranking" element={<p>National page</p>} />
                     <Route path="/more" element={<p>More page</p>} />
+                    <Route path="/history" element={<Crash />} />
                 </Route>
             </Routes>
         </MemoryRouter>,
@@ -108,4 +111,14 @@ test('the brand shows the club logo and links home', () => {
 test('the theme control is available in the app bar', () => {
     renderAt('/');
     expect(screen.getByRole('button', { name: /^Theme: system/ })).toBeInTheDocument();
+});
+
+test('a crashing page keeps the shell, so members can still navigate away', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    renderAt(['/rankings', '/history']);
+    expect(screen.getByRole('alert')).toHaveTextContent('history exploded');
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByText('Rankings page')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    console.error.mockRestore();
 });

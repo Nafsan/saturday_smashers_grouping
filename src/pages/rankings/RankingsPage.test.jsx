@@ -32,7 +32,8 @@ test('shows the ranked table with medals, trophies, ties and movement', () => {
     expect(rows[0]).toHaveTextContent('▲1');
     expect(rows[1]).toHaveTextContent('▼1');
     expect(rows[2]).toHaveTextContent('NEW');
-    expect(within(rows[0]).getByText('tie')).toBeInTheDocument();
+    // On phones the tie marker sits in the meta line so the name keeps its room.
+    expect(rows[0].querySelector('.row__main').textContent).toBe('Anntie3 played · 4 trophies');
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('row')).toHaveLength(4);
     expect(within(table).getByRole('columnheader', { name: 'Weighted' })).toBeInTheDocument();

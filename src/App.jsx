@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Provider, useSelector } from 'react-redux';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { Analytics } from '@vercel/analytics/react';
@@ -14,6 +14,7 @@ import { useResolvedTheme } from './theme/useResolvedTheme';
 import { useInitialData } from './hooks/useInitialData';
 import AppShell from './components/shell/AppShell';
 import LoadingSpinner from './components/LoadingSpinner';
+import ErrorBoundary from './components/ErrorBoundary';
 import HomePage from './pages/home/HomePage';
 import HistoryPage from './pages/HistoryPage';
 import MorePage from './pages/MorePage';
@@ -30,7 +31,10 @@ const ClubTournaments = React.lazy(() => import('./components/ClubTournaments'))
 
 const AppRoutes = () => {
     useInitialData();
+    const { pathname } = useLocation();
     return (
+        // Last-resort net: a crash in the shell itself shows a recovery card, never a blank screen.
+        <ErrorBoundary resetKey={pathname}>
         <React.Suspense fallback={<LoadingSpinner />}>
             <Routes>
                 {/* Hidden tools keep their own layout. */}
@@ -51,6 +55,7 @@ const AppRoutes = () => {
                 </Route>
             </Routes>
         </React.Suspense>
+        </ErrorBoundary>
     );
 };
 

@@ -41,6 +41,7 @@ import { parseNationalRankingHTML } from '../logic/nationalRankingParser';
 import { isAdminAuthenticated, refreshAdminSession } from '../utils/cookieUtils';
 import './NationalRanking.scss';
 
+const PAGE_SIZE = 50;
 const CATEGORIES = [
     { id: 'men', label: 'Men', url: 'https://bttf.org.bd/mens-ranking/' },
     { id: 'women', label: 'Women', url: 'https://bttf.org.bd/womens-ranking/' },
@@ -168,6 +169,12 @@ const NationalRanking = () => {
         });
     }, [currentData, searchQuery]);
 
+    // Federation lists run to hundreds of players; render them a page at a time.
+    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+    useEffect(() => { setVisibleCount(PAGE_SIZE); }, [activeTab, searchQuery]);
+    const shownRankings = filteredRankings.slice(0, visibleCount);
+    const remaining = filteredRankings.length - shownRankings.length;
+
     const handleCompareToggle = (player) => {
         const playerName = getVal(player, 'Player');
         if (comparePlayers.find(p => getVal(p, 'Player') === playerName)) {
@@ -269,7 +276,7 @@ const NationalRanking = () => {
                 </div></section>
             ) : isMobile ? (
                 <ul className="nr-cards" aria-label="Players">
-                    {filteredRankings.map((player, index) => {
+                    {shownRankings.map((player, index) => {
                         const playerName = getVal(player, 'Player');
                         const pos = getVal(player, 'Pos') || index + 1;
                         return (
@@ -307,7 +314,7 @@ const NationalRanking = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {filteredRankings.map((player, index) => {
+                                {shownRankings.map((player, index) => {
                                     const playerName = getVal(player, 'Player');
                                     const pos = getVal(player, 'Pos') || index + 1;
                                     return (
@@ -323,6 +330,12 @@ const NationalRanking = () => {
                         </table>
                     </div>
                 </section>
+            )}
+
+            {remaining > 0 && (
+                <button type="button" className="btn sec nr-more" onClick={() => setVisibleCount(c => c + PAGE_SIZE)}>
+                    Show {Math.min(PAGE_SIZE, remaining)} more ({remaining} left)
+                </button>
             )}
 
             {/* Comparison Dialog */}

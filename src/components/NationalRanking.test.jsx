@@ -95,6 +95,21 @@ describe('ranking page behavior', () => {
         window.innerWidth = width;
     });
 
+    test('long lists show 50 players at a time, and a search starts again from the top', async () => {
+        const many = Array.from({ length: 120 }, (_, i) => ({ Pos: String(i + 1), Players: `Player ${i + 1}`, 'Cup A': '10', 'Total Point': String(500 - i) }));
+        parseNationalRankingHTML.mockReturnValue(many);
+        render(<NationalRanking />);
+        await screen.findByText('Player 1');
+        expect(screen.queryByText('Player 51')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Show 50 more (70 left)' }));
+        expect(screen.getByText('Player 100')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Show 20 more (20 left)' }));
+        expect(screen.getByText('Player 120')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /more \(/ })).not.toBeInTheDocument();
+        fireEvent.change(screen.getByPlaceholderText(/search by player name/i), { target: { value: 'player' } });
+        expect(screen.queryByText('Player 51')).not.toBeInTheDocument();
+    });
+
     test('renders tournament columns and filters players by name', async () => {
         await renderPage();
         expect(screen.getByRole('columnheader', { name: 'Cup A' })).toBeInTheDocument();

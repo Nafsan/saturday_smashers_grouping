@@ -16,6 +16,21 @@
 
 .seg__count { margin-left: 6px; opacity: 0.6; font-weight: 500; }
 
+.tie-tag {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
 .rank-pos {
     width: 28px;
     flex: none;

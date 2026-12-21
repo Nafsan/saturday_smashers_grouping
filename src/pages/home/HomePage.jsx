@@ -128,6 +128,7 @@ const HomePage = () => {
 
     return (
         <div className="page home-page">
+            <h1 className="sr-only">Saturday Smashers</h1>
             <div className="home-page__main">
                 <NextSessionCard isAdmin={isAdmin} onSubmitResults={() => openResults()} />
                 <ul className="stat-strip" aria-label="Club summary">

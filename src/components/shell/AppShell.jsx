@@ -6,6 +6,7 @@ import {
     ShieldCheck, LogIn, LogOut, UserPlus, ClipboardCheck,
 } from 'lucide-react';
 import ThemeToggle from '../ThemeToggle';
+import ErrorBoundary from '../ErrorBoundary';
 import { useAdminActions } from '../../context/AdminActionsContext';
 import './AppShell.scss';
 
@@ -97,7 +98,7 @@ const AppShell = () => {
                     )}
                 </nav>
                 <main className="app-main" id="main">
-                    <Outlet />
+                    <ErrorBoundary resetKey={pathname}><Outlet /></ErrorBoundary>
                 </main>
             </div>
 

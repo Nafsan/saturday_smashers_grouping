@@ -82,8 +82,10 @@ const RankingsPage = () => {
                                     <button type="button" className="row" onClick={() => setSelected(p)}>
                                         {ranked && <span className={`rank-pos num${medal(p)}`}>{p.rank}</span>}
                                         <span className="avatar" aria-hidden="true">{initials(p.name)}</span>
-                                        <span className="row__main"><b>{p.name}</b><span>{sub(p)}</span></span>
-                                        {p.isTied && <span className="chip fr" title={p.tieInfo}>tie</span>}
+                                        <span className="row__main">
+                                            <b>{p.name}</b>
+                                            <span>{p.isTied && <em className="tie-tag" title={p.tieInfo}>tie</em>}{sub(p)}</span>
+                                        </span>
                                         {showScores && <span className="score num">{p.average.toFixed(2)}<small>avg</small></span>}
                                         {ranked && <Movement value={moves.get(p.name)} />}
                                     </button>

@@ -43,6 +43,11 @@ beforeEach(() => {
     jest.useFakeTimers({ now: new Date(2026, 11, 17, 10), doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask'] });
 });
 
+test('names the page for screen readers like every other page', () => {
+    setup();
+    expect(screen.getByRole('heading', { level: 1, name: 'Saturday Smashers' })).toHaveClass('sr-only');
+});
+
 test('summarises the club in three numbers', () => {
     setup();
     const strip = screen.getByRole('list', { name: 'Club summary' });

@@ -14,15 +14,18 @@ const actions = (over = {}) => ({
 });
 
 const renderAt = (path, over) => {
+    const entries = Array.isArray(path) ? path : [path];
     const a = actions(over);
     useAdminActions.mockReturnValue(a);
     const utils = renderWithProviders(
-        <MemoryRouter initialEntries={[path]}>
+        <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
             <Routes>
                 <Route element={<AppShell />}>
                     <Route path="/" element={<p>Home page</p>} />
                     <Route path="/fund" element={<p>Fund page</p>} />
                     <Route path="/fund/admin" element={<p>Admin page</p>} />
+                    <Route path="/players" element={<p>Players page</p>} />
+                    <Route path="/rankings" element={<p>Rankings page</p>} />
                     <Route path="/players/:slug" element={<p>Player page</p>} />
                     <Route path="/national-ranking" element={<p>National page</p>} />
                     <Route path="/more" element={<p>More page</p>} />
@@ -45,22 +48,31 @@ test('renders the page inside the shell with phone tabs, tablet rail and desktop
     expect(within(desktop).getByRole('link', { name: 'History' })).toHaveAttribute('href', '/history');
     expect(within(desktop).queryByRole('link', { name: 'Admin console' })).not.toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Sections' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Back' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
 });
 
-test('marks the More tab for pages reached from More and shows a back link on sub-pages', () => {
+test('marks the More tab for pages reached from More and shows Back on sub-pages', () => {
     renderAt('/national-ranking');
     const tabs = screen.getByRole('navigation', { name: 'Main tabs' });
     expect(within(tabs).getByRole('link', { name: 'More' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/more');
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
+});
+
+test('Back returns to wherever the member came from', async () => {
+    renderAt(['/rankings', '/players/dipro']);
+    expect(screen.getByText('Player page')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByText('Rankings page')).toBeInTheDocument();
 });
 
 test.each([
-    ['/fund/admin', '/fund'],
-    ['/players/dipro', '/players'],
-])('back link on %s returns to %s', (path, target) => {
+    ['/fund/admin', 'Fund page'],
+    ['/players/dipro', 'Players page'],
+    ['/national-ranking', 'More page'],
+])('opened directly, Back on %s goes to its parent (%s)', async (path, parent) => {
     renderAt(path);
-    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', target);
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByText(parent)).toBeInTheDocument();
 });
 
 test('a member can open admin sign-in from the app bar', async () => {

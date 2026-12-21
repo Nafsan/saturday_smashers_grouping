@@ -31,11 +31,14 @@ export const backTarget = (pathname) => {
 };
 
 const AppShell = () => {
-    const { pathname } = useLocation();
+    const { pathname, key } = useLocation();
     const navigate = useNavigate();
     const { isAdmin, signOut, openSignIn, openAddPlayer, openResults } = useAdminActions();
     const [menuAnchor, setMenuAnchor] = useState(null);
     const back = backTarget(pathname);
+    // Return to wherever the member came from; a page opened directly (shared link,
+    // first visit) has no in-app history, so go to its parent page instead.
+    const goBack = () => (key !== 'default' ? navigate(-1) : navigate(back));
     const moreActive = MORE_SECTION.includes(pathname);
     const linkClass = ({ isActive }) => (isActive ? 'on' : undefined);
     const run = (fn) => () => { setMenuAnchor(null); fn(); };
@@ -45,7 +48,7 @@ const AppShell = () => {
             <header className="app-bar">
                 <div className="app-bar__in">
                     {back && (
-                        <Link to={back} className="icon-btn app-bar__back" aria-label="Back"><ChevronLeft size={20} /></Link>
+                        <button type="button" className="icon-btn app-bar__back" aria-label="Back" onClick={goBack}><ChevronLeft size={20} /></button>
                     )}
                     <Link to="/" className="brand" aria-label="Saturday Smashers home">
                         <img className="brand__logo" src={`${import.meta.env.BASE_URL || '/'}assets/logo.webp`} alt="" width="36" height="36" />

@@ -182,7 +182,6 @@
 
 @media (min-width: 1000px) {
     .app-bar__in { height: 64px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
-    .app-bar__back { display: none; }
     .top-links { display: flex; }
     .rail { display: none; }
     .app-shell__body { grid-template-columns: minmax(0, 1fr); }

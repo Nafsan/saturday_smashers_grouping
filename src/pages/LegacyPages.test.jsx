@@ -7,7 +7,7 @@ import { renderWithProviders } from '../../tests/frontend/renderWithProviders';
 
 jest.mock('../components/GroupDisplay', () => () => <p>Groups drawn</p>);
 jest.mock('../components/TournamentFixtureModal', () => ({ open, onClose, onGenerate }) => (open ? (
-    <div><button onClick={() => onGenerate(2)}>Generate</button><button onClick={onClose}>Close fixture</button></div>
+    <div><button onClick={() => { onGenerate(2); onClose(); }}>Generate</button><button onClick={onClose}>Close fixture</button></div>
 ) : null));
 
 const renderAt = (element, state) => renderWithProviders(

@@ -21,6 +21,7 @@ test('styles buttons, dialogs and inputs to match the design system', () => {
     expect(theme.components.MuiButton.styleOverrides.root).toMatchObject({ textTransform: 'none', borderRadius: 12, fontWeight: 600 });
     expect(theme.components.MuiDialog.styleOverrides.paper).toMatchObject({ borderRadius: 22, backgroundImage: 'none' });
     expect(theme.components.MuiOutlinedInput.styleOverrides.root).toMatchObject({ borderRadius: 10 });
+    expect(theme.components.MuiToggleButton.styleOverrides.root).toMatchObject({ textTransform: 'none', fontWeight: 600 });
     expect(theme.shape.borderRadius).toBe(12);
 });
 

@@ -112,3 +112,13 @@
 .MuiSlider-root {
     color: var(--accent-primary);
 }
+// Redesign: a calm title bar on the theme surface instead of a solid colour band.
+.share-dialog .MuiDialogTitle-root {
+    background: var(--surface) !important;
+    color: var(--fg) !important;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    svg { color: var(--accent); }
+    .MuiIconButton-root { color: var(--muted) !important; }
+}

@@ -46,6 +46,7 @@ export const createAppTheme = (mode) => {
             },
             MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 10, backgroundColor: p.surface } } },
             MuiTab: { styleOverrides: { root: { textTransform: 'none', fontWeight: 600 } } },
+            MuiToggleButton: { styleOverrides: { root: { textTransform: 'none', fontWeight: 600 } } },
             MuiChip: { styleOverrides: { root: { fontWeight: 600 } } },
             MuiTableCell: { styleOverrides: { root: { borderColor: p.line }, head: { fontWeight: 700, color: p.muted } } },
         },

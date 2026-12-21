@@ -210,3 +210,28 @@ button.row:hover { background: linear-gradient(90deg, transparent, var(--surface
     0% { background-position: 100% 0; }
     100% { background-position: -100% 0; }
 }
+
+// Signed money pill and label/value list, shared by the Fund page and player profiles.
+.balpill {
+    flex: none;
+    display: inline-flex;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    &--positive { background: var(--pos-soft); color: var(--pos); }
+    &--negative { background: var(--neg-soft); color: var(--neg); }
+    &--settled { background: var(--surface-2); color: var(--muted); }
+}
+
+.kv {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 16px;
+    margin-top: 12px;
+    dt { color: var(--muted); }
+    dd { font-family: var(--font-display); font-size: 19px; text-align: right; }
+}

@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
 import { ArrowUp, ArrowDown, Equal, Copy, Receipt, Wallet, ListChecks, ChevronRight, Search, Download, Share2, Plus, ShieldCheck } from 'lucide-react';
 import { fetchFundBalances } from '../../api/client';
 import { useAdminActions } from '../../context/AdminActionsContext';
@@ -9,6 +8,9 @@ import TournamentCostViewerModal from '../../components/TournamentCostViewerModa
 import PaymentHistoryModal from '../../components/PaymentHistoryModal';
 import TrackExpensesModal from '../../components/TrackExpensesModal';
 import BalanceShareDialog from './BalanceShareDialog';
+import PlayerFundSheet from '../../components/fund/PlayerFundSheet';
+import { useUrlDialog } from '../../hooks/useUrlDialog';
+import { playerSlug } from '../../utils/playerSlug';
 import { balanceStatus, balanceCounts, filterBalances, sortBalances, groupBalances, formatMoney } from '../../logic/fundBalances';
 import { formatLongDate } from '../../utils/dates';
 import './FundPage.scss';
@@ -36,15 +38,16 @@ const FundPage = () => {
     const [filter, setFilter] = useState('all');
     const [query, setQuery] = useState('');
     const [sort, setSort] = useState('grouped');
-    const [open, setOpen] = useState(null); // 'costs' | 'payments' | 'expenses' | 'share'
-    const [detail, setDetail] = useState(null);
-    // Payments and expenses open for one player from their details, or for everyone from the tools.
-    // A fresh key per opening gives the dialog clean state each time.
-    const [view, setView] = useState({ player: null, key: 0 });
-    const openView = (name, player = null) => {
-        setView(v => ({ player, key: v.key + 1 }));
-        setOpen(name);
-    };
+    // Open dialogs live in the address, so the phone's back gesture closes them instead of leaving the page.
+    // ?player=<slug>&view=payments opens one player's sheet; ?open=costs|payments|expenses|share opens a tool.
+    const dialog = useUrlDialog();
+    const open = dialog.params.get('open');
+    const sheetSlug = dialog.params.get('player');
+    // A fresh key per opening gives the tool dialogs clean state each time.
+    const [toolKey, setToolKey] = useState(0);
+    const openTool = (name) => { setToolKey(k => k + 1); dialog.open({ open: name }); };
+    const closeTool = () => dialog.close(['open']);
+    const openPlayer = (b) => dialog.open({ player: playerSlug(b.player_name), view: null });
     const listRef = useRef(null);
 
     const load = useCallback(async () => {
@@ -57,6 +60,7 @@ const FundPage = () => {
         return <div className="page"><section className="card"><div className="empty"><b>Couldn’t load the fund</b><span>Check your connection, then try again.</span><button type="button" className="btn pri" onClick={load}>Try again</button></div></section></div>;
     }
     if (!balances) return <div className="page" role="status" aria-label="Loading fund"><div className="skeleton skeleton--hero" /><div className="skeleton skeleton--tall" /></div>;
+    const sheetRow = sheetSlug ? balances.find(b => playerSlug(b.player_name) === sheetSlug) : null;
 
     const counts = balanceCounts(balances);
     const updated = balances.map(b => (b.last_updated || '').slice(0, 10)).sort().pop();
@@ -108,16 +112,16 @@ const FundPage = () => {
             </section>
 
             <div className="tools">
-                <button type="button" className="tool" onClick={() => setOpen('costs')}><span className="tool__icon"><Receipt size={20} /></span><span className="row__main"><b>Tournament costs</b><span>Venue, balls and extras per session</span></span><ChevronRight size={16} className="row__chev" /></button>
-                <button type="button" className="tool" onClick={() => openView('payments')}><span className="tool__icon"><Wallet size={20} /></span><span className="row__main"><b>Payment history</b><span>Every payment recorded</span></span><ChevronRight size={16} className="row__chev" /></button>
-                <button type="button" className="tool" onClick={() => openView('expenses')}><span className="tool__icon"><ListChecks size={20} /></span><span className="row__main"><b>Track expenses</b><span>Every cost charged to one player</span></span><ChevronRight size={16} className="row__chev" /></button>
+                <button type="button" className="tool" onClick={() => openTool('costs')}><span className="tool__icon"><Receipt size={20} /></span><span className="row__main"><b>Tournament costs</b><span>Venue, balls and extras per session</span></span><ChevronRight size={16} className="row__chev" /></button>
+                <button type="button" className="tool" onClick={() => openTool('payments')}><span className="tool__icon"><Wallet size={20} /></span><span className="row__main"><b>Payment history</b><span>Every payment recorded</span></span><ChevronRight size={16} className="row__chev" /></button>
+                <button type="button" className="tool" onClick={() => openTool('expenses')}><span className="tool__icon"><ListChecks size={20} /></span><span className="row__main"><b>Track expenses</b><span>Every cost charged to one player</span></span><ChevronRight size={16} className="row__chev" /></button>
             </div>
 
             <div className="fund-page__head" ref={listRef}>
                 <h2>Player balances</h2>
                 <span className="acts">
-                    <button type="button" className="btn sec sm" aria-label="Download balances image" onClick={() => setOpen('share')}><Download size={16} aria-hidden="true" />Download</button>
-                    <button type="button" className="btn sec sm" aria-label="Share balances" onClick={() => setOpen('share')}><Share2 size={16} aria-hidden="true" />Share</button>
+                    <button type="button" className="btn sec sm" aria-label="Download balances image" onClick={() => openTool('share')}><Download size={16} aria-hidden="true" />Download</button>
+                    <button type="button" className="btn sec sm" aria-label="Share balances" onClick={() => openTool('share')}><Share2 size={16} aria-hidden="true" />Share</button>
                 </span>
             </div>
 
@@ -150,7 +154,7 @@ const FundPage = () => {
                                     <ul className="list" aria-label={g.status ? STATUS[g.status].label : listLabel}>
                                         {g.rows.map(b => (
                                             <li key={b.player_name}>
-                                                <button type="button" className="row" onClick={() => setDetail(b)}>
+                                                <button type="button" className="row" onClick={() => openPlayer(b)}>
                                                     <StatusIcon amount={b.current_balance} />
                                                     <span className="row__main"><b>{b.player_name}</b><span>{sessions(b.days_played)}</span></span>
                                                     <Pill amount={b.current_balance} />
@@ -170,7 +174,7 @@ const FundPage = () => {
                                     {rows.map(b => {
                                         const s = balanceStatus(b.current_balance);
                                         return (
-                                            <tr key={b.player_name} onClick={() => setDetail(b)}>
+                                            <tr key={b.player_name} onClick={() => openPlayer(b)}>
                                                 <td><span className="who"><StatusIcon amount={b.current_balance} />{b.player_name}</span></td>
                                                 <td><span className={`chip ${s === 'negative' ? 'neg' : s === 'positive' ? 'pos' : 'fr'}`}>{STATUS[s].chip}</span></td>
                                                 <td className="r"><Pill amount={b.current_balance} /></td>
@@ -187,32 +191,16 @@ const FundPage = () => {
                 </>
             )}
 
-            <Dialog open={Boolean(detail)} onClose={() => setDetail(null)} maxWidth="xs" fullWidth aria-labelledby="balance-detail-title">
-                {detail && (
-                    <>
-                        <DialogTitle id="balance-detail-title">{detail.player_name}</DialogTitle>
-                        <DialogContent className="balance-detail">
-                            <div className="card-h"><span className={`chip ${balanceStatus(detail.current_balance) === 'negative' ? 'neg' : balanceStatus(detail.current_balance) === 'positive' ? 'pos' : 'fr'}`}>{STATUS[balanceStatus(detail.current_balance)].label}</span><Pill amount={detail.current_balance} /></div>
-                            <dl className="kv">
-                                <dt>Sessions played</dt><dd>{detail.days_played}</dd>
-                                <dt>Total paid</dt><dd>{formatMoney(detail.total_paid, { signed: false })}</dd>
-                                <dt>Total cost</dt><dd>{formatMoney(detail.total_cost, { signed: false })}</dd>
-                                {detail.last_updated && <><dt>Last updated</dt><dd>{formatLongDate(detail.last_updated)}</dd></>}
-                            </dl>
-                        </DialogContent>
-                        <DialogActions>
-                            <Button onClick={() => { setDetail(null); openView('expenses', detail); }}>Track expenses</Button>
-                            <Button onClick={() => { setDetail(null); openView('payments', detail); }}>Payments</Button>
-                            <Button onClick={() => setDetail(null)}>Close</Button>
-                        </DialogActions>
-                    </>
-                )}
-            </Dialog>
+            {sheetRow && (
+                <PlayerFundSheet key={sheetRow.player_name} row={sheetRow} view={dialog.params.get('view')}
+                    onViewChange={(v) => dialog.update({ view: v === 'overview' ? null : v })}
+                    onClose={() => dialog.close(['player', 'view'])} />
+            )}
 
-            <TournamentCostViewerModal open={open === 'costs'} onClose={() => setOpen(null)} />
-            <PaymentHistoryModal key={`payments-${view.key}`} open={open === 'payments'} onClose={() => setOpen(null)} initialPlayer={view.player?.player_name} />
-            <TrackExpensesModal key={`expenses-${view.key}`} open={open === 'expenses'} onClose={() => setOpen(null)} players={balances} initialPlayerId={view.player?.player_id} />
-            <BalanceShareDialog open={open === 'share'} balances={balances} onClose={() => setOpen(null)} />
+            <TournamentCostViewerModal open={open === 'costs'} onClose={closeTool} />
+            <PaymentHistoryModal key={`payments-${toolKey}`} open={open === 'payments'} onClose={closeTool} />
+            <TrackExpensesModal key={`expenses-${toolKey}`} open={open === 'expenses'} onClose={closeTool} players={balances} />
+            <BalanceShareDialog open={open === 'share'} balances={balances} onClose={closeTool} />
         </div>
     );
 };

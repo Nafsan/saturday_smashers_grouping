@@ -4,11 +4,24 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import PlayerProfilePage from './PlayerProfilePage';
 import { renderWithProviders } from '../../../tests/frontend/renderWithProviders';
+import { usePlayerFund } from '../../hooks/usePlayerFund';
+
+const fundRow = { player_id: 3, player_name: 'Dipro', current_balance: -412.5, days_played: 28, total_paid: 3000, total_cost: 3412.5 };
+beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 21, 10), doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask'] });
+    usePlayerFund.mockReturnValue({
+        status: 'ready', row: fundRow, lastPaid: '2026-12-12', reload: jest.fn(),
+        payments: [{ id: 9, player_name: 'Dipro', amount: 1000, payment_date: '2026-12-12', notes: 'bKash' }],
+    });
+});
+afterEach(() => jest.useRealTimers());
 
 jest.mock('recharts', () => ({ ...jest.requireActual('recharts'), ResponsiveContainer: ({ children }) => <div data-testid="chart">{children}</div> }));
 jest.mock('./PlayerInsights', () => ({ playerId, name }) => <section aria-label="AI performance intelligence">{`${name}:${playerId}`}</section>);
 jest.mock('./PlayerVideos', () => ({ name }) => <section aria-label="Videos">{`videos for ${name}`}</section>);
 jest.mock('./PlayerCompare', () => ({ name, names }) => <section aria-label="Compare players">{`${name} vs ${names.length}`}</section>);
+jest.mock('../../hooks/usePlayerFund', () => ({ usePlayerFund: jest.fn() }));
+jest.mock('../../components/fund/PlayerExpenses', () => ({ playerId }) => <section aria-label="Expenses list">{`expenses of ${playerId}`}</section>);
 jest.mock('../../components/ShareTournamentDialog', () => ({ open, tournament }) => (open ? <div role="dialog" aria-label="Share result">{tournament.date}</div> : null));
 
 const t = (date, groups) => ({ id: date, date, is_official: true, ranks: groups.map(([rating, players]) => ({ rank: rating === 3 ? 3 : rating, rating, players })) });
@@ -37,9 +50,9 @@ test('header shows rank, trophies and headline numbers', () => {
     expect(screen.getByText(/^Rank #\d$/)).toBeInTheDocument();
 });
 
-test('stats tab shows player type, insights, breakdown, distribution, cup/plate and trend', async () => {
+test('stats tab shows insights, breakdown, distribution, cup/plate and trend (no player type card)', async () => {
     renderAt('/players/dipro');
-    expect(screen.getByRole('region', { name: 'Player type' })).toHaveTextContent('Developing Talent');
+    expect(screen.queryByRole('region', { name: 'Player type' })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'AI performance intelligence' })).toHaveTextContent('Dipro:3');
     const breakdown = screen.getByRole('region', { name: 'Achievement breakdown' });
     expect(within(breakdown).getByRole('list', { name: 'Cup' })).toHaveTextContent('Champion1Runner-up0Semi-finalist1Quarter-finalist0');
@@ -82,4 +95,32 @@ test('an unknown player link explains and links back', () => {
     renderAt('/players/nobody');
     expect(screen.getByText('Player not found')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'All players' })).toHaveAttribute('href', '/players');
+});
+
+test('the header shows the current balance and last paid date at a glance', () => {
+    renderAt('/players/dipro');
+    expect(usePlayerFund).toHaveBeenCalledWith('Dipro');
+    const glance = within(screen.getByRole('group', { name: 'Fund at a glance' }));
+    expect(glance.getByRole('button', { name: /^Balance/ })).toHaveTextContent('Balance−৳412.50Needs to pay');
+    expect(glance.getByRole('button', { name: /Last paid/ })).toHaveTextContent('Last paid12 Dec 20269 days ago');
+});
+
+test('tapping last paid opens the Fund tab on payments; the tab switches between views', async () => {
+    renderAt('/players/dipro');
+    await userEvent.click(screen.getByRole('button', { name: /Last paid/ }));
+    expect(screen.getByRole('tab', { name: 'Fund' })).toHaveAttribute('aria-selected', 'true');
+    const fund = screen.getByRole('region', { name: 'Fund' });
+    expect(within(fund).getByRole('tab', { name: 'Payments' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(fund).getByRole('region', { name: 'Payments' })).toHaveTextContent('bKash+৳1,000.00');
+    await userEvent.click(within(fund).getByRole('tab', { name: 'Expenses' }));
+    expect(within(fund).getByRole('region', { name: 'Expenses list' })).toHaveTextContent('expenses of 3');
+    await userEvent.click(within(fund).getByRole('tab', { name: 'Overview' }));
+    expect(within(fund).getByRole('tabpanel')).toHaveTextContent('Sessions played28');
+    await userEvent.click(screen.getByRole('button', { name: /^Balance/ }));
+    expect(within(screen.getByRole('region', { name: 'Fund' })).getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('a link can open the Fund tab on a view directly', () => {
+    renderAt('/players/dipro?tab=fund&view=expenses');
+    expect(screen.getByRole('region', { name: 'Expenses list' })).toBeInTheDocument();
 });

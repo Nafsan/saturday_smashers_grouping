@@ -67,3 +67,4 @@ test('changes a payment player and date before saving', async () => {
     await userEvent.click(screen.getByRole('button',{name:'Update'}));
     await waitFor(() => expect(updatePayment).toHaveBeenCalledWith(1,expect.objectContaining({player_name:'Bob',payment_date:'2026-11-21'})));
 });
+

@@ -2,20 +2,22 @@ import React, { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
-import { Share2, Sparkles, Trophy, BarChart3 } from 'lucide-react';
+import { Share2, Trophy, BarChart3 } from 'lucide-react';
 import PlayerInsights from './PlayerInsights';
 import PlayerVideos from './PlayerVideos';
 import PlayerCompare from './PlayerCompare';
 import RangeToggle from './RangeToggle';
 import ShareTournamentDialog from '../../components/ShareTournamentDialog';
+import PlayerFundView, { PlayerFundMetrics } from '../../components/fund/PlayerFundView';
+import { usePlayerFund } from '../../hooks/usePlayerFund';
 import { buildRankingTable } from '../../logic/rankingTable';
-import { computeStatistics, playerCategory, ACHIEVEMENTS, cupPlateSplit, trendData } from '../../logic/playerStats';
+import { computeStatistics, ACHIEVEMENTS, cupPlateSplit, trendData } from '../../logic/playerStats';
 import { findPlayerBySlug, initials } from '../../utils/playerSlug';
 import { RATING_TITLES } from '../../utils/tournaments';
 import { formatShortDay, formatLongDate, monthShort, dayOfMonth } from '../../utils/dates';
 import './PlayerProfilePage.scss';
 
-const TABS = [['stats', 'Stats'], ['results', 'Results'], ['videos', 'Videos'], ['compare', 'Compare']];
+const TABS = [['stats', 'Stats'], ['fund', 'Fund'], ['results', 'Results'], ['videos', 'Videos'], ['compare', 'Compare']];
 const ordinal = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 
 const Donut = ({ cup, plate }) => {
@@ -38,7 +40,6 @@ const Donut = ({ cup, plate }) => {
 
 const StatsTab = ({ player, stats }) => {
     const [range, setRange] = useState('10');
-    const category = useMemo(() => playerCategory(stats), [stats]);
     if (!stats.totalTournaments) {
         return <section className="card"><div className="empty"><b>No official results yet</b><span>{player.name} gets stats after their first official tournament.</span></div></section>;
     }
@@ -48,12 +49,6 @@ const StatsTab = ({ player, stats }) => {
 
     return (
         <>
-            <section className="card player-type" aria-label="Player type">
-                <span className="eyebrow"><Sparkles size={14} aria-hidden="true" />Player type</span>
-                <h2>{category.name}</h2>
-                <p>{category.selectedStatement}</p>
-            </section>
-
             <PlayerInsights playerId={player.id} name={player.name} />
 
             <section className="card" aria-label="Achievement breakdown">
@@ -138,6 +133,8 @@ const PlayerProfilePage = () => {
     const player = all.find(p => p.name === name);
     const stats = useMemo(() => computeStatistics(history, name), [history, name]);
     const table = useMemo(() => buildRankingTable(history, players), [history, players]);
+    // The fund is the club's core feature: balance and last payment sit in the header, details in the Fund tab.
+    const fund = usePlayerFund(name);
 
     if (!player) {
         return <div className="page"><section className="card"><div className="empty"><b>Player not found</b><Link className="btn sec" to="/players">All players</Link></div></section></div>;
@@ -149,6 +146,7 @@ const PlayerProfilePage = () => {
     const best = stats.ranks.length ? Math.min(...stats.ranks.map(r => r.rank)) : null;
     const latest = stats.ranks[0] && history.find(t => t.date === stats.ranks[0].date);
     const comparable = [...table.ranked, ...table.newPlayers].map(p => p.name);
+    const showFund = (view) => setParams(view && view !== 'overview' ? { tab: 'fund', view } : { tab: 'fund' }, { replace: true });
 
     return (
         <div className="page profile">
@@ -164,6 +162,7 @@ const PlayerProfilePage = () => {
                         </div>
                     </div>
                 </div>
+                <PlayerFundMetrics fund={fund} onSelect={showFund} />
                 <ul className="tiles" aria-label="Career summary">
                     <li><span className="num">{stats.totalTournaments}</span>Total tournaments</li>
                     <li><span className="num gold">{stats.cupChampion}</span>Cup championships</li>
@@ -180,6 +179,7 @@ const PlayerProfilePage = () => {
                     ))}
                 </div>
                 {tab === 'stats' && <StatsTab player={player} stats={stats} />}
+                {tab === 'fund' && <section className="card" aria-label="Fund"><PlayerFundView fund={fund} view={params.get('view')} onViewChange={showFund} showMetrics={false} label={`${name}’s fund`} /></section>}
                 {tab === 'results' && <ResultsTab history={history} name={name} />}
                 {tab === 'videos' && <PlayerVideos name={name} />}
                 {tab === 'compare' && <PlayerCompare name={name} names={comparable} history={history} />}

@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import ThemeToggle from '../ThemeToggle';
 import ErrorBoundary from '../ErrorBoundary';
+import { useScrollRestoration } from '../../hooks/useScrollRestoration';
 import { useAdminActions } from '../../context/AdminActionsContext';
 import './AppShell.scss';
 
@@ -34,6 +35,7 @@ export const backTarget = (pathname) => {
 const AppShell = () => {
     const { pathname, key } = useLocation();
     const navigate = useNavigate();
+    useScrollRestoration();
     const { isAdmin, signOut, openSignIn, openAddPlayer, openResults } = useAdminActions();
     const [menuAnchor, setMenuAnchor] = useState(null);
     const back = backTarget(pathname);

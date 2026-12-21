@@ -76,3 +76,21 @@ test('admins can edit official results', async () => {
     await userEvent.click(screen.getByRole('button', { name: /Won by Dipro/ }));
     expect(screen.queryByRole('button', { name: 'Edit results' })).not.toBeInTheDocument();
 });
+
+describe('scrolling to a linked tournament', () => {
+    let scrolled;
+    beforeEach(() => {
+        scrolled = [];
+        Element.prototype.scrollIntoView = jest.fn(function into(opts) { scrolled.push([this.id, opts]); });
+    });
+
+    test('a link to one tournament scrolls straight to it', () => {
+        setup('/history?t=2025-10-02');
+        expect(scrolled).toEqual([['tournament-2025-10-02', { block: 'start', behavior: 'smooth' }]]);
+    });
+
+    test('opening history without a link stays at the top', () => {
+        setup('/history');
+        expect(scrolled).toEqual([]);
+    });
+});

@@ -46,6 +46,8 @@
 }
 
 .history-item {
+    // Lands below the sticky app bar when a linked tournament scrolls into view.
+    scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 76px);
     & + & { border-top: 1px solid var(--line); }
     .row { border-top: 0; }
     &__detail { display: grid; gap: 12px; padding: 0 0 14px 56px; }

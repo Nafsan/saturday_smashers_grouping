@@ -1,0 +1,90 @@
+// Player fund: headline metrics, the three-view panel and the Fund page's player sheet.
+
+.fund-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.fund-metric {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    color: var(--fg);
+    font: inherit;
+    text-align: left;
+
+    &__label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    &__value { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    &__sub { font-size: 12.5px; color: var(--muted); }
+
+    &--negative { background: var(--neg-soft); border-color: transparent; .fund-metric__value { color: var(--neg); } }
+    &--positive { background: var(--pos-soft); border-color: transparent; .fund-metric__value { color: var(--pos); } }
+}
+button.fund-metric { cursor: pointer; &:hover { border-color: var(--accent); } }
+
+.fund-panel {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+
+    &__body { min-width: 0; }
+    &__lists { display: grid; gap: 18px; }
+    &__state { display: grid; justify-items: center; gap: 10px; padding: 28px 12px; color: var(--muted); text-align: center; b { color: var(--fg); } }
+    &__none { padding: 20px 0; color: var(--muted); text-align: center; }
+    &__pages { display: flex; justify-content: center; margin-top: 8px; }
+    .section-label span { margin-left: 6px; opacity: 0.7; }
+    .kv { margin-top: 0; }
+}
+
+.fund-lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    .row { padding: 10px 0; min-height: 0; }
+    li.row:first-child { border-top: 0; }
+    .row__main span { white-space: normal; }
+    &__own { color: var(--ball) !important; font-weight: 600; }
+    &__amt { flex: none; font-family: var(--font-display); font-size: 18px; white-space: nowrap; }
+    &__amt--in { color: var(--pos); }
+}
+
+// Bottom sheet on phones, centred dialog on wider screens. A fixed height keeps the sheet
+// from jumping when the member switches views.
+.player-sheet {
+    .MuiDialog-paper {
+        display: flex;
+        flex-direction: column;
+        height: min(720px, 86vh);
+        overflow: hidden;
+    }
+    &--phone {
+        .MuiDialog-container { align-items: flex-end; }
+        .MuiDialog-paper {
+            width: 100%;
+            max-width: 100%;
+            height: 88dvh;
+            max-height: 88dvh;
+            margin: 0;
+            border-radius: 22px 22px 0 0;
+            border-bottom: 0;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+    }
+
+    &__head {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 18px 16px 10px 20px;
+        h2 { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+    &__grip { position: absolute; top: 7px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--line); }
+    &__body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 20px; }
+}

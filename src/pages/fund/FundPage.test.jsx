@@ -1,7 +1,7 @@
 import React from 'react';
 import { screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import FundPage from './FundPage';
 import { renderWithProviders } from '../../../tests/frontend/renderWithProviders';
 import { fetchFundBalances } from '../../api/client';
@@ -12,17 +12,35 @@ jest.mock('../../context/AdminActionsContext', () => ({ useAdminActions: jest.fn
 jest.mock('../../components/TournamentCostViewerModal', () => ({ open, onClose }) => (open ? <div role="dialog" aria-label="Tournament costs"><button onClick={onClose}>Close costs</button></div> : null));
 jest.mock('../../components/PaymentHistoryModal', () => ({ open, onClose }) => (open ? <div role="dialog" aria-label="Payment history"><button onClick={onClose}>Close payments</button></div> : null));
 jest.mock('../../components/TrackExpensesModal', () => ({ open, players, onClose }) => (open ? <div role="dialog" aria-label="Track expenses">{players.length}<button onClick={onClose}>Close expenses</button></div> : null));
+jest.mock('../../components/fund/PlayerFundSheet', () => ({ row, view, onViewChange, onClose }) => (
+    <div role="dialog" aria-label={row.player_name}>
+        {`view:${view || 'overview'} balance:${row.current_balance}`}
+        <button onClick={() => onViewChange('payments')}>Payments tab</button>
+        <button onClick={() => onViewChange('overview')}>Overview tab</button>
+        <button onClick={onClose}>Close sheet</button>
+    </div>
+));
 jest.mock('./BalanceShareDialog', () => ({ open, onClose }) => (open ? <div role="dialog" aria-label="Share balances"><button onClick={onClose}>Close share</button></div> : null));
 
-const b = (player_name, current_balance, extra = {}) => ({ player_name, current_balance, days_played: 10, total_paid: 1000, total_cost: 900, is_guest: false, last_updated: '2026-12-16T08:00:00', ...extra });
+const b = (player_name, current_balance, extra = {}) => ({ player_id: `id-${player_name}`, player_name, current_balance, days_played: 10, total_paid: 1000, total_cost: 900, is_guest: false, last_updated: '2026-12-16T08:00:00', ...extra });
 const balances = [b('Zed', -912.3, { days_played: 28 }), b('Ann', 49.61), b('Dan', 780.47), b('Cat', -25.83), b('Bob', 0), b('Gus', -31.67, { is_guest: true })];
 
-const setup = async (isAdmin = false) => {
+const setup = async (isAdmin = false, path = '/fund') => {
     useAdminActions.mockReturnValue({ isAdmin });
     fetchFundBalances.mockResolvedValue(balances);
-    renderWithProviders(<MemoryRouter><FundPage /></MemoryRouter>);
+    renderWithProviders(
+        <MemoryRouter initialEntries={['/', path]} initialIndex={1}>
+            <Routes><Route path="/" element={<p>Home page</p>} /><Route path="/fund" element={<><FundPage /><Address /></>} /></Routes>
+        </MemoryRouter>,
+    );
     await screen.findByRole('heading', { name: 'Player balances' });
 };
+const Address = () => {
+    const { search } = useLocation();
+    const navigate = useNavigate();
+    return <><output aria-label="address">{search}</output><button onClick={() => navigate(-1)}>Phone back</button></>;
+};
+const address = () => screen.getByRole('status', { name: 'address' }).textContent;
 
 test('leads with how many players are positive and negative', async () => {
     await setup();
@@ -65,15 +83,7 @@ test('search and sort change the list', async () => {
     expect(screen.getByText('No players match')).toBeInTheDocument();
 });
 
-test('tapping a player shows their details and links to expenses', async () => {
-    await setup();
-    await userEvent.click(screen.getByRole('button', { name: /Zed\s*28 sessions/ }));
-    const dialog = screen.getByRole('dialog', { name: 'Zed' });
-    expect(dialog).toHaveTextContent('Negative balance');
-    expect(dialog).toHaveTextContent('Total paid৳1,000.00');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Track expenses' }));
-    expect(await screen.findByRole('dialog', { name: 'Track expenses' })).toHaveTextContent('6');
-});
+
 
 test('opens the record views and the share dialog', async () => {
     await setup();
@@ -118,16 +128,6 @@ test('every dialog closes again', async () => {
     }
 });
 
-test('the player details link to payments and close', async () => {
-    await setup();
-    await userEvent.click(screen.getByRole('button', { name: /Ann\s*10 sessions/ }));
-    await userEvent.click(within(screen.getByRole('dialog', { name: 'Ann' })).getByRole('button', { name: 'Payments' }));
-    expect(await screen.findByRole('dialog', { name: 'Payment history' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Close payments' }));
-    await userEvent.click(screen.getAllByRole('row')[2]);
-    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Close' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-});
 
 test('a blocked copy shows the bKash number instead', async () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: jest.fn().mockRejectedValue(new Error('denied')) }, configurable: true });
@@ -135,4 +135,57 @@ test('a blocked copy shows the bKash number instead', async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Copy bKash number' }));
     expect(await screen.findByText('Copy blocked. The number is 01521436290.')).toBeInTheDocument();
     delete navigator.clipboard;
+});
+
+test('tapping a player opens their fund sheet; switching views keeps it open', async () => {
+    await setup();
+    await userEvent.click(screen.getByRole('button', { name: /Zed\s*28 sessions/ }));
+    const sheet = screen.getByRole('dialog', { name: 'Zed' });
+    expect(sheet).toHaveTextContent('view:overview balance:-912.3');
+    expect(address()).toBe('?player=zed');
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Payments tab' }));
+    expect(screen.getByRole('dialog', { name: 'Zed' })).toHaveTextContent('view:payments');
+    expect(address()).toBe('?player=zed&view=payments');
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Zed' })).getByRole('button', { name: 'Overview tab' }));
+    expect(address()).toBe('?player=zed');
+});
+
+test('the phone back gesture closes the sheet and stays on the Fund page', async () => {
+    await setup();
+    await userEvent.click(screen.getAllByRole('row')[2]);
+    expect(screen.getByRole('dialog', { name: 'Cat' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Phone back' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Player balances' })).toBeInTheDocument();
+});
+
+test('Close leaves the sheet, and a second back then leaves the page', async () => {
+    await setup();
+    await userEvent.click(screen.getByRole('button', { name: /Ann\s*10 sessions/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close sheet' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Phone back' }));
+    expect(screen.getByText('Home page')).toBeInTheDocument();
+});
+
+test('a shared link opens straight to a player’s payments', async () => {
+    await setup(false, '/fund?player=dan&view=payments');
+    expect(screen.getByRole('dialog', { name: 'Dan' })).toHaveTextContent('view:payments balance:780.47');
+    await userEvent.click(screen.getByRole('button', { name: 'Close sheet' }));
+    expect(address()).toBe('');
+    expect(screen.getByRole('heading', { name: 'Player balances' })).toBeInTheDocument();
+});
+
+test('an unknown player in the link opens nothing', async () => {
+    await setup(false, '/fund?player=nobody');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('the phone back gesture also closes the fund tools', async () => {
+    await setup();
+    await userEvent.click(screen.getByRole('button', { name: /Payment history/ }));
+    expect(address()).toBe('?open=payments');
+    await userEvent.click(screen.getByRole('button', { name: 'Phone back' }));
+    expect(screen.queryByRole('dialog', { name: 'Payment history' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Player balances' })).toBeInTheDocument();
 });

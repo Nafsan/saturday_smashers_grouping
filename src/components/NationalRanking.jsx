@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
     Trophy,
     Search,
     TrendingUp,
     Users,
-    ChevronLeft,
     Loader2,
     RefreshCw,
     X,
@@ -41,7 +39,6 @@ import {
 import { fetchRankingProxy } from '../api/client';
 import { parseNationalRankingHTML } from '../logic/nationalRankingParser';
 import { isAdminAuthenticated, refreshAdminSession } from '../utils/cookieUtils';
-import ThemeToggle from './ThemeToggle';
 import './NationalRanking.scss';
 
 const CATEGORIES = [
@@ -52,7 +49,6 @@ const CATEGORIES = [
 ];
 
 const NationalRanking = () => {
-    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('men');
     const [loading, setLoading] = useState(false);
     const [loadingStep, setLoadingStep] = useState(0);
@@ -200,158 +196,134 @@ const NationalRanking = () => {
 
     const COLORS = ['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#84CC16', '#6366F1', '#D946EF'];
 
+    const header = (
+        <>
+            <div className="page-head">
+                <div>
+                    <h1>National ranking</h1>
+                    <p>Bangladesh Table Tennis Federation official rankings, with points from each tournament</p>
+                </div>
+                <div className="head-acts">
+                    <button type="button" className="btn sec" onClick={() => setIsCompareDialogOpen(true)}>
+                        <BarChart3 size={17} aria-hidden="true" />
+                        <span>Comparison View ({comparePlayers.length})</span>
+                    </button>
+                    {isAdmin && (
+                        <button type="button" className="btn sec" onClick={handleRefreshAll} disabled={loading}>
+                            {loading ? <Loader2 className="spin" size={17} aria-hidden="true" /> : <RefreshCw size={17} aria-hidden="true" />}
+                            <span>Refresh Data</span>
+                        </button>
+                    )}
+                </div>
+            </div>
+            <div className="chips" role="group" aria-label="Ranking category">
+                {CATEGORIES.map(cat => (
+                    <button key={cat.id} type="button" className="fchip" aria-pressed={activeTab === cat.id} onClick={() => handleTabChange(cat.id)}>
+                        {cat.label}
+                    </button>
+                ))}
+            </div>
+        </>
+    );
+
     if (loading && currentData.length === 0) {
         return (
-            <div className="national-ranking-page">
-                <div className="ranking-top-bar">
-                    <button className="back-btn" onClick={() => navigate('/')}>
-                        <ChevronLeft size={20} />
-                        <span>Back</span>
-                    </button>
-                    <div className="top-actions">
-                        <ThemeToggle />
-                    </div>
-                </div>
-                <div className="loading-overlay">
-                    <div className="loading-card">
-                        <Loader2 className="spinner" size={48} />
+            <div className="page national-ranking">
+                {header}
+                <section className="card" role="status">
+                    <div className="empty">
+                        <Loader2 className="spin" size={32} aria-hidden="true" />
                         <h3>Fetching Rankings</h3>
                         <p>{steps[loadingStep]}</p>
                     </div>
-                </div>
+                </section>
             </div>
         );
     }
 
+    const isComparing = (name) => comparePlayers.some(p => getVal(p, 'Player') === name);
+
     return (
-        <div className="national-ranking-page">
-            <div className="ranking-top-bar">
-                <button className="back-btn" onClick={() => navigate('/')}>
-                    <ChevronLeft size={20} />
-                    <span>Back</span>
-                </button>
-                <div className="top-actions">
-                    <ThemeToggle />
-                </div>
-            </div>
+        <div className="page national-ranking">
+            {header}
 
-            <header className="ranking-header">
-                <div className="header-content">
-                    <div className="title-section">
-                        <Trophy className="icon-trophy" size={32} />
-                        <div>
-                            <h1>National Rankings</h1>
-                            <p>Bangladesh Table Tennis Federation Official Rankings</p>
-                        </div>
-                    </div>
+            <label className="search-field">
+                <Search size={16} aria-hidden="true" />
+                <input
+                    type="search"
+                    aria-label="Search by player name"
+                    placeholder="Search by player name..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                {searchQuery && (
+                    <button type="button" className="clear-search" aria-label="Clear search" onClick={() => setSearchQuery('')}>
+                        <X size={16} />
+                    </button>
+                )}
+            </label>
 
-                    <div className="action-buttons">
-                        <button className="action-btn compare-trigger" onClick={() => setIsCompareDialogOpen(true)}>
-                            <BarChart3 size={18} />
-                            <span>Comparison View ({comparePlayers.length})</span>
-                        </button>
-                        {isAdmin && (
-                            <button className="action-btn refresh-btn" onClick={handleRefreshAll} disabled={loading}>
-                                {loading ? <Loader2 className="spin" size={18} /> : <RefreshCw size={18} />}
-                                <span>Refresh Data</span>
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                <div className="tabs-container">
-                    {CATEGORIES.map(cat => (
-                        <button
-                            key={cat.id}
-                            className={`tab-btn ${activeTab === cat.id ? 'active' : ''}`}
-                            onClick={() => handleTabChange(cat.id)}
-                        >
-                            {cat.label}
-                        </button>
-                    ))}
-                </div>
-            </header>
-
-            <main className="ranking-main">
-                <section className="search-bar-section">
-                    <div className="search-wrapper">
-                        <Search className="search-icon" size={20} />
-                        <input
-                            type="text"
-                            placeholder="Search by player name..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                        {searchQuery && (
-                            <button className="clear-search" onClick={() => setSearchQuery('')}>
-                                <X size={16} />
-                            </button>
-                        )}
-                    </div>
-                </section>
-
-                <section className="ranking-table-section card">
-                    <div className="table-responsive">
-                        <table className="beautiful-table">
+            {filteredRankings.length === 0 ? (
+                <section className="card"><div className="empty">
+                    <b>{loading ? 'Loading ranking data...' : 'No players found matching your search.'}</b>
+                </div></section>
+            ) : isMobile ? (
+                <ul className="nr-cards" aria-label="Players">
+                    {filteredRankings.map((player, index) => {
+                        const playerName = getVal(player, 'Player');
+                        const pos = getVal(player, 'Pos') || index + 1;
+                        return (
+                            <li key={index}>
+                                <button type="button" className={`card nr-card${isComparing(playerName) ? ' comparing' : ''}`} onClick={() => setSelectedPlayer(player)}>
+                                    <span className="nr-card__top">
+                                        <span className={`nr-pos num${Number(pos) <= 3 ? ` r${Number(pos)}` : ''}`}>{pos}</span>
+                                        <b className="nr-card__name">{playerName}</b>
+                                        <span className="nr-total num">{getVal(player, 'Total')}<small>points</small></span>
+                                    </span>
+                                    {tableHeaders.length > 0 && (
+                                        <span className="nr-points" aria-label={`Points by tournament for ${playerName}`}>
+                                            {tableHeaders.map(h => (
+                                                <span key={h} className={`nr-pt${player[h] ? '' : ' nr-pt--none'}`}>
+                                                    <small>{h}</small><b className="num">{player[h] || '–'}</b>
+                                                </span>
+                                            ))}
+                                        </span>
+                                    )}
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            ) : (
+                <section className="card flush">
+                    <div className="table-scroll">
+                        <table className="data-table nr-table">
                             <thead>
                                 <tr>
-                                    <th>Pos</th>
-                                    <th>Player Name</th>
-                                    {tableHeaders.map(header => (
-                                        <th key={header} className="desktop-only">{header}</th>
-                                    ))}
-                                    <th>Total Point</th>
+                                    <th scope="col">Pos</th>
+                                    <th scope="col">Player Name</th>
+                                    {tableHeaders.map(h => <th key={h} scope="col" className="r">{h}</th>)}
+                                    <th scope="col" className="r">Total Point</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {filteredRankings.length > 0 ? (
-                                    filteredRankings.map((player, index) => {
-                                        const playerName = getVal(player, 'Player');
-                                        const pos = getVal(player, 'Pos') || index + 1;
-                                        const total = getVal(player, 'Total');
-                                        const sn = getVal(player, 'SN');
-
-                                        return (
-                                            <tr
-                                                key={index}
-                                                className={`clickable-row ${comparePlayers.find(p => getVal(p, 'Player') === playerName) ? 'comparing' : ''}`}
-                                                onClick={() => setSelectedPlayer(player)}
-                                                title="Click for details"
-                                            >
-                                                <td>
-                                                    <span className="rank-simple">
-                                                        {pos}
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <div className="player-info">
-                                                        <span className="player-name">{playerName}</span>
-                                                        <span className="player-sn">Serial No. {sn}</span>
-                                                    </div>
-                                                </td>
-                                                {tableHeaders.map(header => (
-                                                    <td key={header} className="desktop-only">
-                                                        {player[header]}
-                                                    </td>
-                                                ))}
-                                                <td className="highlight-points">
-                                                    {total}
-                                                </td>
-                                            </tr>
-                                        );
-                                    })
-                                ) : (
-                                    <tr>
-                                        <td colSpan={tableHeaders.length + 3} className="no-results">
-                                            {loading ? "Loading ranking data..." : "No players found matching your search."}
-                                        </td>
-                                    </tr>
-                                )}
+                                {filteredRankings.map((player, index) => {
+                                    const playerName = getVal(player, 'Player');
+                                    const pos = getVal(player, 'Pos') || index + 1;
+                                    return (
+                                        <tr key={index} className={isComparing(playerName) ? 'comparing' : undefined} onClick={() => setSelectedPlayer(player)} title="Click for details">
+                                            <td><span className={`nr-pos num${Number(pos) <= 3 ? ` r${Number(pos)}` : ''}`}>{pos}</span></td>
+                                            <td className="nr-table__name">{playerName}</td>
+                                            {tableHeaders.map(h => <td key={h} className={`r num${player[h] ? '' : ' muted'}`}>{player[h] || '–'}</td>)}
+                                            <td className="r num strong">{getVal(player, 'Total')}</td>
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
                 </section>
-            </main>
+            )}
 
             {/* Comparison Dialog */}
             <Dialog

@@ -77,6 +77,24 @@ describe('ranking page behavior', () => {
         expect(await screen.findByText('Alice')).toBeInTheDocument();
     });
 
+    test('on phones each player shows the points they earned in every tournament', async () => {
+        const width = window.innerWidth;
+        window.innerWidth = 375;
+        parseNationalRankingHTML.mockReturnValue([
+            { Pos: '1', Players: 'Alice', 'S.N.': '10', 'Cup A': '60', 'Open B': '', 'Total Point': '100' },
+            { Pos: '2', Players: 'Bob', 'S.N.': '11', 'Cup A': '40', 'Open B': '40', 'Total Point': '80' },
+        ]);
+        await renderPage();
+        expect(screen.queryByRole('table')).not.toBeInTheDocument();
+        const alice = screen.getByLabelText('Points by tournament for Alice');
+        expect(alice).toHaveTextContent('Cup A60');
+        expect(alice).toHaveTextContent('Open B–');
+        expect(screen.getByLabelText('Points by tournament for Bob')).toHaveTextContent('Open B40');
+        fireEvent.click(screen.getByText('Bob'));
+        expect(await screen.findByRole('dialog')).toHaveTextContent('Tournament Breakdown');
+        window.innerWidth = width;
+    });
+
     test('renders tournament columns and filters players by name', async () => {
         await renderPage();
         expect(screen.getByRole('columnheader', { name: 'Cup A' })).toBeInTheDocument();

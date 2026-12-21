@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo } from 'react';
-import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Provider, useSelector } from 'react-redux';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { Analytics } from '@vercel/analytics/react';
@@ -12,6 +12,7 @@ import { createAppTheme } from './theme/muiTheme';
 import { PALETTES } from './theme/tokens';
 import { useResolvedTheme } from './theme/useResolvedTheme';
 import { useInitialData } from './hooks/useInitialData';
+import { routerBasename, upgradeLegacyHashUrl } from './utils/routerBase';
 import AppShell from './components/shell/AppShell';
 import LoadingSpinner from './components/LoadingSpinner';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -60,6 +61,14 @@ const AppRoutes = () => {
 };
 
 const ThemedApp = () => {
+    // Old /#/page links (shared, bookmarked, installed) become clean /page addresses before the router reads them.
+    useState(() => upgradeLegacyHashUrl());
+    useEffect(() => {
+        // Same for an old link pasted into a tab that already has the app open: tell the router to re-read the address.
+        const onHashChange = () => { if (upgradeLegacyHashUrl()) window.dispatchEvent(new PopStateEvent('popstate')); };
+        window.addEventListener('hashchange', onHashChange);
+        return () => window.removeEventListener('hashchange', onHashChange);
+    }, []);
     const preference = useSelector(state => state.app.theme);
     const mode = useResolvedTheme(preference);
     const theme = useMemo(() => createAppTheme(mode), [mode]);
@@ -73,11 +82,11 @@ const ThemedApp = () => {
         <ThemeProvider theme={theme}>
             <CssBaseline />
             <ToastProvider>
-                <HashRouter>
+                <BrowserRouter basename={routerBasename(import.meta.env.BASE_URL)}>
                     <AdminActionsProvider>
                         <AppRoutes />
                     </AdminActionsProvider>
-                </HashRouter>
+                </BrowserRouter>
             </ToastProvider>
         </ThemeProvider>
     );

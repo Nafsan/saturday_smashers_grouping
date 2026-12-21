@@ -20,7 +20,7 @@ jest.mock('./utils/cookieUtils', () => ({
 }));
 
 beforeEach(() => {
-    window.location.hash = '#/';
+    window.history.replaceState(null, '', '/');
     api.fetchPlayers.mockResolvedValue([{ id: 1, name: 'Dipro', is_guest: false }]);
     api.fetchHistory.mockResolvedValue([{ id: 't', date: '2026-12-12', is_official: true, ranks: [{ rank: 1, rating: 1, players: ['Dipro'] }] }]);
     api.fetchFundSettings.mockResolvedValue({ next_tournament_date: '2099-12-19' });
@@ -55,31 +55,49 @@ test('choosing dark in More repaints the document', async () => {
 });
 
 test('hidden tools stay outside the app shell', async () => {
-    window.location.hash = '#/gtt-elo-calculator';
+    window.history.replaceState(null, '', '/gtt-elo-calculator');
     render(<App />);
     expect(await screen.findByText('Elo calculator')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Main tabs' })).not.toBeInTheDocument();
 });
 
 test('unknown addresses go to the home page', async () => {
-    window.location.hash = '#/nowhere';
+    window.history.replaceState(null, '', '/nowhere');
     render(<App />);
     expect(await screen.findByRole('region', { name: 'Next session' })).toBeInTheDocument();
 });
 
 test.each([
-    ['#/fund/admin', 'Admin console page'],
-    ['#/national-ranking', 'National ranking page'],
-])('%s opens inside the shell', async (hash, heading) => {
-    window.location.hash = hash;
+    ['/fund/admin', 'Admin console page'],
+    ['/national-ranking', 'National ranking page'],
+])('%s opens inside the shell', async (path, heading) => {
+    window.history.replaceState(null, '', path);
     render(<App />);
     expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Main tabs' })).toBeInTheDocument();
 });
 
 test('the hidden club tournaments page keeps its own layout', async () => {
-    window.location.hash = '#/club-tournaments';
+    window.history.replaceState(null, '', '/club-tournaments');
     render(<App />);
     expect(await screen.findByText('Club tournaments')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Main tabs' })).not.toBeInTheDocument();
+});
+
+test('addresses have no # in them, and old #/ links still open the right page', async () => {
+    window.history.replaceState(null, '', '/#/national-ranking');
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'National ranking page' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/national-ranking');
+    expect(window.location.hash).toBe('');
+});
+
+test('an old #/ link opened while the app is already running also lands on the right page', async () => {
+    render(<App />);
+    expect(await screen.findByRole('region', { name: 'Next session' })).toBeInTheDocument();
+    window.location.hash = '#/fund/admin';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect(await screen.findByRole('heading', { name: 'Admin console page' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/fund/admin');
+    expect(window.location.hash).toBe('');
 });

@@ -1,6 +1,23 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { copyFileSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+
+// Static hosts without rewrites (GitHub Pages) serve 404.html for unknown paths;
+// making it a copy of the app lets clean deep links like /rankings load.
+const spa404Fallback = () => {
+    let outDir = 'dist'
+    return {
+        name: 'spa-404-fallback',
+        apply: 'build',
+        configResolved(config) { outDir = config.build.outDir },
+        closeBundle() {
+            const index = join(outDir, 'index.html')
+            if (existsSync(index)) copyFileSync(index, join(outDir, '404.html'))
+        },
+    }
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -15,6 +32,7 @@ export default defineConfig({
     },
     plugins: [
         react(),
+        spa404Fallback(),
         VitePWA({
             registerType: 'autoUpdate',
             includeAssets: [],

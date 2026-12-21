@@ -67,3 +67,26 @@ test('changes a payment player and date before saving', async () => {
     await userEvent.click(screen.getByRole('button',{name:'Update'}));
     await waitFor(() => expect(updatePayment).toHaveBeenCalledWith(1,expect.objectContaining({player_name:'Bob',payment_date:'2026-11-21'})));
 });
+
+test('opened for one player, it lists only that player’s payments, not similar names', async () => {
+    fetchPaymentHistory.mockResolvedValue({ items: [
+        { id: 1, player_name: 'Fahim', amount: 25, payment_date: '2026-10-24', notes: '' },
+        { id: 2, player_name: 'A R Fahim', amount: 40, payment_date: '2026-10-20', notes: '' },
+    ], total_pages: 1 });
+    render(<PaymentHistoryModal open onClose={jest.fn()} initialPlayer="Fahim" />);
+    expect(screen.getByPlaceholderText('Filter by player name...')).toHaveValue('Fahim');
+    expect(await screen.findByRole('button', { name: 'Edit payment for Fahim' })).toBeInTheDocument();
+    expect(fetchPaymentHistory).toHaveBeenCalledTimes(1);
+    expect(fetchPaymentHistory).toHaveBeenCalledWith(1, 100, 'Fahim');
+    expect(screen.queryByText('A R Fahim')).not.toBeInTheDocument();
+});
+
+test('editing the filter of a player view goes back to the usual search', async () => {
+    render(<PaymentHistoryModal open onClose={jest.fn()} initialPlayer="Fahim" />);
+    await screen.findByRole('button', { name: 'Edit payment for Alice' }).catch(() => {});
+    const search = screen.getByPlaceholderText('Filter by player name...');
+    await userEvent.clear(search);
+    await userEvent.type(search, 'Ali');
+    await waitFor(() => expect(fetchPaymentHistory).toHaveBeenLastCalledWith(1, 20, 'Ali'), { timeout: 2000 });
+    expect(await screen.findByRole('button', { name: 'Edit payment for Alice' })).toBeInTheDocument();
+});

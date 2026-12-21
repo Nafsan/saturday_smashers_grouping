@@ -9,8 +9,9 @@ import { X, Calendar } from 'lucide-react';
 import { fetchPlayerTournamentCosts, fetchPlayerMiscCosts } from '../api/client';
 import LoadingSpinner from './LoadingSpinner';
 
-const TrackExpensesModal = ({ open, onClose, players }) => {
-    const [selectedPlayerId, setSelectedPlayerId] = useState('');
+/** `initialPlayerId` preselects a player when opened from that player's balance details. */
+const TrackExpensesModal = ({ open, onClose, players, initialPlayerId }) => {
+    const [selectedPlayerId, setSelectedPlayerId] = useState(initialPlayerId || '');
     const [tournamentCosts, setTournamentCosts] = useState({ items: [], total: 0, page: 1, total_pages: 0 });
     const [miscCosts, setMiscCosts] = useState({ items: [], total: 0, page: 1, total_pages: 0 });
     const [loading, setLoading] = useState(false);

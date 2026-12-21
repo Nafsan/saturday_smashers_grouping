@@ -38,6 +38,13 @@ const FundPage = () => {
     const [sort, setSort] = useState('grouped');
     const [open, setOpen] = useState(null); // 'costs' | 'payments' | 'expenses' | 'share'
     const [detail, setDetail] = useState(null);
+    // Payments and expenses open for one player from their details, or for everyone from the tools.
+    // A fresh key per opening gives the dialog clean state each time.
+    const [view, setView] = useState({ player: null, key: 0 });
+    const openView = (name, player = null) => {
+        setView(v => ({ player, key: v.key + 1 }));
+        setOpen(name);
+    };
     const listRef = useRef(null);
 
     const load = useCallback(async () => {
@@ -102,8 +109,8 @@ const FundPage = () => {
 
             <div className="tools">
                 <button type="button" className="tool" onClick={() => setOpen('costs')}><span className="tool__icon"><Receipt size={20} /></span><span className="row__main"><b>Tournament costs</b><span>Venue, balls and extras per session</span></span><ChevronRight size={16} className="row__chev" /></button>
-                <button type="button" className="tool" onClick={() => setOpen('payments')}><span className="tool__icon"><Wallet size={20} /></span><span className="row__main"><b>Payment history</b><span>Every payment recorded</span></span><ChevronRight size={16} className="row__chev" /></button>
-                <button type="button" className="tool" onClick={() => setOpen('expenses')}><span className="tool__icon"><ListChecks size={20} /></span><span className="row__main"><b>Track expenses</b><span>Every cost charged to one player</span></span><ChevronRight size={16} className="row__chev" /></button>
+                <button type="button" className="tool" onClick={() => openView('payments')}><span className="tool__icon"><Wallet size={20} /></span><span className="row__main"><b>Payment history</b><span>Every payment recorded</span></span><ChevronRight size={16} className="row__chev" /></button>
+                <button type="button" className="tool" onClick={() => openView('expenses')}><span className="tool__icon"><ListChecks size={20} /></span><span className="row__main"><b>Track expenses</b><span>Every cost charged to one player</span></span><ChevronRight size={16} className="row__chev" /></button>
             </div>
 
             <div className="fund-page__head" ref={listRef}>
@@ -194,8 +201,8 @@ const FundPage = () => {
                             </dl>
                         </DialogContent>
                         <DialogActions>
-                            <Button onClick={() => { setDetail(null); setOpen('expenses'); }}>Track expenses</Button>
-                            <Button onClick={() => { setDetail(null); setOpen('payments'); }}>Payments</Button>
+                            <Button onClick={() => { setDetail(null); openView('expenses', detail); }}>Track expenses</Button>
+                            <Button onClick={() => { setDetail(null); openView('payments', detail); }}>Payments</Button>
                             <Button onClick={() => setDetail(null)}>Close</Button>
                         </DialogActions>
                     </>
@@ -203,8 +210,8 @@ const FundPage = () => {
             </Dialog>
 
             <TournamentCostViewerModal open={open === 'costs'} onClose={() => setOpen(null)} />
-            <PaymentHistoryModal open={open === 'payments'} onClose={() => setOpen(null)} />
-            <TrackExpensesModal open={open === 'expenses'} onClose={() => setOpen(null)} players={balances} />
+            <PaymentHistoryModal key={`payments-${view.key}`} open={open === 'payments'} onClose={() => setOpen(null)} initialPlayer={view.player?.player_name} />
+            <TrackExpensesModal key={`expenses-${view.key}`} open={open === 'expenses'} onClose={() => setOpen(null)} players={balances} initialPlayerId={view.player?.player_id} />
             <BalanceShareDialog open={open === 'share'} balances={balances} onClose={() => setOpen(null)} />
         </div>
     );

@@ -10,11 +10,11 @@ import { useAdminActions } from '../../context/AdminActionsContext';
 jest.mock('../../api/client');
 jest.mock('../../context/AdminActionsContext', () => ({ useAdminActions: jest.fn() }));
 jest.mock('../../components/TournamentCostViewerModal', () => ({ open, onClose }) => (open ? <div role="dialog" aria-label="Tournament costs"><button onClick={onClose}>Close costs</button></div> : null));
-jest.mock('../../components/PaymentHistoryModal', () => ({ open, onClose }) => (open ? <div role="dialog" aria-label="Payment history"><button onClick={onClose}>Close payments</button></div> : null));
-jest.mock('../../components/TrackExpensesModal', () => ({ open, players, onClose }) => (open ? <div role="dialog" aria-label="Track expenses">{players.length}<button onClick={onClose}>Close expenses</button></div> : null));
+jest.mock('../../components/PaymentHistoryModal', () => ({ open, onClose, initialPlayer }) => (open ? <div role="dialog" aria-label="Payment history">for:{initialPlayer || 'everyone'}<button onClick={onClose}>Close payments</button></div> : null));
+jest.mock('../../components/TrackExpensesModal', () => ({ open, players, onClose, initialPlayerId }) => (open ? <div role="dialog" aria-label="Track expenses">{players.length} for:{players.find(p => p.player_id === initialPlayerId)?.player_name || 'nobody yet'}<button onClick={onClose}>Close expenses</button></div> : null));
 jest.mock('./BalanceShareDialog', () => ({ open, onClose }) => (open ? <div role="dialog" aria-label="Share balances"><button onClick={onClose}>Close share</button></div> : null));
 
-const b = (player_name, current_balance, extra = {}) => ({ player_name, current_balance, days_played: 10, total_paid: 1000, total_cost: 900, is_guest: false, last_updated: '2026-12-16T08:00:00', ...extra });
+const b = (player_name, current_balance, extra = {}) => ({ player_id: `id-${player_name}`, player_name, current_balance, days_played: 10, total_paid: 1000, total_cost: 900, is_guest: false, last_updated: '2026-12-16T08:00:00', ...extra });
 const balances = [b('Zed', -912.3, { days_played: 28 }), b('Ann', 49.61), b('Dan', 780.47), b('Cat', -25.83), b('Bob', 0), b('Gus', -31.67, { is_guest: true })];
 
 const setup = async (isAdmin = false) => {
@@ -72,7 +72,20 @@ test('tapping a player shows their details and links to expenses', async () => {
     expect(dialog).toHaveTextContent('Negative balance');
     expect(dialog).toHaveTextContent('Total paid৳1,000.00');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Track expenses' }));
-    expect(await screen.findByRole('dialog', { name: 'Track expenses' })).toHaveTextContent('6');
+    expect(await screen.findByRole('dialog', { name: 'Track expenses' })).toHaveTextContent('6 for:Zed');
+});
+
+test('the fund tools open payments and expenses for everyone, even after a player view', async () => {
+    await setup();
+    await userEvent.click(screen.getByRole('button', { name: /Zed\s*28 sessions/ }));
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Zed' })).getByRole('button', { name: 'Payments' }));
+    expect(await screen.findByRole('dialog', { name: 'Payment history' })).toHaveTextContent('for:Zed');
+    await userEvent.click(screen.getByRole('button', { name: 'Close payments' }));
+    await userEvent.click(screen.getByRole('button', { name: /Payment history/ }));
+    expect(screen.getByRole('dialog', { name: 'Payment history' })).toHaveTextContent('for:everyone');
+    await userEvent.click(screen.getByRole('button', { name: 'Close payments' }));
+    await userEvent.click(screen.getByRole('button', { name: /Track expenses/ }));
+    expect(screen.getByRole('dialog', { name: 'Track expenses' })).toHaveTextContent('for:nobody yet');
 });
 
 test('opens the record views and the share dialog', async () => {
@@ -122,7 +135,7 @@ test('the player details link to payments and close', async () => {
     await setup();
     await userEvent.click(screen.getByRole('button', { name: /Ann\s*10 sessions/ }));
     await userEvent.click(within(screen.getByRole('dialog', { name: 'Ann' })).getByRole('button', { name: 'Payments' }));
-    expect(await screen.findByRole('dialog', { name: 'Payment history' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Payment history' })).toHaveTextContent('for:Ann');
     await userEvent.click(screen.getByRole('button', { name: 'Close payments' }));
     await userEvent.click(screen.getAllByRole('row')[2]);
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Close' }));

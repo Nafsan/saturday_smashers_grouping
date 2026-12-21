@@ -11,14 +11,18 @@ import LoadingSpinner from './LoadingSpinner';
 import { isAdminAuthenticated } from '../utils/cookieUtils';
 import { Autocomplete } from '@mui/material';
 
-const PaymentHistoryModal = ({ open, onClose }) => {
+/**
+ * `initialPlayer` opens the history for one player (from their balance details). The server matches
+ * names partially, so while that filter is untouched only the exact player's payments are kept.
+ */
+const PaymentHistoryModal = ({ open, onClose, initialPlayer }) => {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(false);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, setSearchTerm] = useState(initialPlayer || '');
     const isMobile = useMediaQuery('(max-width:600px)');
-    const [debouncedSearch, setDebouncedSearch] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState(initialPlayer || '');
     const [deleting, setDeleting] = useState(false);
     const isProcessingRef = React.useRef(false);
 
@@ -47,8 +51,9 @@ const PaymentHistoryModal = ({ open, onClose }) => {
     const loadHistory = async () => {
         setLoading(true);
         try {
-            const data = await fetchPaymentHistory(page, 20, debouncedSearch);
-            setTransactions(data.items);
+            const exactPlayer = initialPlayer && debouncedSearch === initialPlayer ? initialPlayer : null;
+            const data = await fetchPaymentHistory(page, exactPlayer ? 100 : 20, debouncedSearch);
+            setTransactions(exactPlayer ? data.items.filter(t => t.player_name === exactPlayer) : data.items);
             setTotalPages(data.total_pages);
             
             if (isAdmin && allPlayers.length === 0) {

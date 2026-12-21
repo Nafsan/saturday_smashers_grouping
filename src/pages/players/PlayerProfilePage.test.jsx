@@ -5,6 +5,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import PlayerProfilePage from './PlayerProfilePage';
 import { renderWithProviders } from '../../../tests/frontend/renderWithProviders';
 import { usePlayerFund } from '../../hooks/usePlayerFund';
+import { prefetchPlayerExpenses } from '../../api/playerExpensesCache';
 
 const fundRow = { player_id: 3, player_name: 'Dipro', current_balance: -412.5, days_played: 28, total_paid: 3000, total_cost: 3412.5 };
 beforeEach(() => {
@@ -21,6 +22,7 @@ jest.mock('./PlayerInsights', () => ({ playerId, name }) => <section aria-label=
 jest.mock('./PlayerVideos', () => ({ name }) => <section aria-label="Videos">{`videos for ${name}`}</section>);
 jest.mock('./PlayerCompare', () => ({ name, names }) => <section aria-label="Compare players">{`${name} vs ${names.length}`}</section>);
 jest.mock('../../hooks/usePlayerFund', () => ({ usePlayerFund: jest.fn() }));
+jest.mock('../../api/playerExpensesCache', () => ({ prefetchPlayerExpenses: jest.fn() }));
 jest.mock('../../components/fund/PlayerExpenses', () => ({ playerId }) => <section aria-label="Expenses list">{`expenses of ${playerId}`}</section>);
 jest.mock('../../components/ShareTournamentDialog', () => ({ open, tournament }) => (open ? <div role="dialog" aria-label="Share result">{tournament.date}</div> : null));
 
@@ -117,6 +119,14 @@ test('tapping last paid opens the Fund tab on payments; the tab switches between
     await userEvent.click(within(fund).getByRole('tab', { name: 'Overview' }));
     expect(within(fund).getByRole('tabpanel')).toHaveTextContent('Sessions played28');
     await userEvent.click(screen.getByRole('button', { name: /^Balance/ }));
+    expect(within(screen.getByRole('region', { name: 'Fund' })).getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('expenses start loading in the background once the Fund tab is open, not before', async () => {
+    renderAt('/players/dipro');
+    expect(prefetchPlayerExpenses).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('tab', { name: 'Fund' }));
+    expect(prefetchPlayerExpenses).toHaveBeenCalledWith(3);
     expect(within(screen.getByRole('region', { name: 'Fund' })).getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
 });
 

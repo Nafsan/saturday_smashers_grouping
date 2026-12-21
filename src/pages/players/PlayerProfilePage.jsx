@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
@@ -10,6 +10,7 @@ import RangeToggle from './RangeToggle';
 import ShareTournamentDialog from '../../components/ShareTournamentDialog';
 import PlayerFundView, { PlayerFundMetrics } from '../../components/fund/PlayerFundView';
 import { usePlayerFund } from '../../hooks/usePlayerFund';
+import { prefetchPlayerExpenses } from '../../api/playerExpensesCache';
 import { buildRankingTable } from '../../logic/rankingTable';
 import { computeStatistics, ACHIEVEMENTS, cupPlateSplit, trendData } from '../../logic/playerStats';
 import { findPlayerBySlug, initials } from '../../utils/playerSlug';
@@ -135,6 +136,10 @@ const PlayerProfilePage = () => {
     const table = useMemo(() => buildRankingTable(history, players), [history, players]);
     // The fund is the club's core feature: balance and last payment sit in the header, details in the Fund tab.
     const fund = usePlayerFund(name);
+    // Expenses are slow to load, so start them in the background as soon as the Fund tab is open.
+    const onFundTab = params.get('tab') === 'fund';
+    const fundPlayerId = fund.row?.player_id;
+    useEffect(() => { if (onFundTab) prefetchPlayerExpenses(fundPlayerId); }, [onFundTab, fundPlayerId]);
 
     if (!player) {
         return <div className="page"><section className="card"><div className="empty"><b>Player not found</b><Link className="btn sec" to="/players">All players</Link></div></section></div>;

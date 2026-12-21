@@ -149,6 +149,10 @@ const NationalRanking = () => {
 
     const currentData = rankings[activeTab] || [];
 
+    // Each player's place in the full federation list, so a search never renumbers them.
+    const positions = useMemo(() => new Map(currentData.map((row, i) => [row, getVal(row, 'Pos') || i + 1])), [currentData]);
+    const positionOf = (row) => positions.get(row) || getVal(row, 'Pos');
+
     // Dynamically get headers from the first row of data, excluding structural ones
     const tableHeaders = useMemo(() => {
         if (currentData.length === 0) return [];
@@ -257,7 +261,9 @@ const NationalRanking = () => {
             <label className="search-field">
                 <Search size={16} aria-hidden="true" />
                 <input
-                    type="search"
+                    type="text"
+                    inputMode="search"
+                    enterKeyHint="search"
                     aria-label="Search by player name"
                     placeholder="Search by player name..."
                     value={searchQuery}
@@ -278,7 +284,7 @@ const NationalRanking = () => {
                 <ul className="nr-cards" aria-label="Players">
                     {shownRankings.map((player, index) => {
                         const playerName = getVal(player, 'Player');
-                        const pos = getVal(player, 'Pos') || index + 1;
+                        const pos = positionOf(player);
                         return (
                             <li key={index}>
                                 <button type="button" className={`card nr-card${isComparing(playerName) ? ' comparing' : ''}`} onClick={() => setSelectedPlayer(player)}>
@@ -316,7 +322,7 @@ const NationalRanking = () => {
                             <tbody>
                                 {shownRankings.map((player, index) => {
                                     const playerName = getVal(player, 'Player');
-                                    const pos = getVal(player, 'Pos') || index + 1;
+                                    const pos = positionOf(player);
                                     return (
                                         <tr key={index} className={isComparing(playerName) ? 'comparing' : undefined} onClick={() => setSelectedPlayer(player)} title="Click for details">
                                             <td><span className={`nr-pos num${Number(pos) <= 3 ? ` r${Number(pos)}` : ''}`}>{pos}</span></td>
@@ -496,7 +502,7 @@ const NationalRanking = () => {
                                         <Trophy size={16} />
                                         <div className="text-content">
                                             <span className="meta-label">Position</span>
-                                            <span className="meta-value">#{getVal(selectedPlayer, 'Pos')}</span>
+                                            <span className="meta-value">#{positionOf(selectedPlayer)}</span>
                                         </div>
                                     </div>
                                     <div className="meta-card sn">

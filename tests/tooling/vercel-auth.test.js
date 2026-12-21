@@ -31,9 +31,24 @@ test('Vercel serves the app for every page address, after the API proxy', () => 
     const api = config.rewrites.findIndex(r => r.source === '/api/:path*');
     const spa = config.rewrites.findIndex(r => r.destination === '/index.html');
     expect(spa).toBeGreaterThan(api);
-    // The page fallback must never swallow API calls.
-    expect(new RegExp(`^${config.rewrites[spa].source.replace('(.*)', '.*')}$`).test('/api/players')).toBe(false);
-    expect(config.rewrites[spa].source).toBe('/((?!api/).*)');
+    const fallback = new RegExp(`^${config.rewrites[spa].source}$`);
+    // The page fallback must never swallow API calls, and a missing build file must stay a real 404
+    // (not HTML served as JavaScript) so stale tabs fail clearly.
+    expect(fallback.test('/api/players')).toBe(false);
+    expect(fallback.test('/assets/FundPage-old.js')).toBe(false);
+    expect(fallback.test('/players/dipro')).toBe(true);
+    expect(fallback.test('/rankings')).toBe(true);
+});
+
+test('the sitemap lists clean page addresses, not old #/ ones', () => {
+    const sitemap = fs.readFileSync(path.join(process.cwd(), 'public/sitemap.xml'), 'utf8');
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+    expect(locs.length).toBeGreaterThan(0);
+    locs.forEach(loc => expect(loc).not.toContain('#'));
+    expect(locs).toEqual(expect.arrayContaining([
+        'https://saturday-smashers.vercel.app/rankings',
+        'https://saturday-smashers.vercel.app/national-ranking',
+    ]));
 });
 
 test('GitHub Pages builds ship a 404.html copy of the app so deep links load', () => {

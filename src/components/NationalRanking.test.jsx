@@ -95,6 +95,30 @@ describe('ranking page behavior', () => {
         window.innerWidth = width;
     });
 
+    test.each([['desktop', 1024], ['phone', 375]])('a searched player keeps their real position on %s, in the list and details', async (_, w) => {
+        const width = window.innerWidth;
+        window.innerWidth = w;
+        // The federation lists have no position column, only list order.
+        parseNationalRankingHTML.mockReturnValue(['Alice', 'Bob', 'Cara', 'Nafsan'].map((name, i) => ({ 'S.N.': String(i + 1), Players: name, 'Cup A': '10', 'Total Point': String(100 - i) })));
+        render(<NationalRanking />);
+        await screen.findByText('Alice');
+        fireEvent.change(screen.getByPlaceholderText(/search by player name/i), { target: { value: 'nafs' } });
+        const pos = document.querySelector('.nr-pos');
+        expect(pos).toHaveTextContent('4');
+        expect(pos).not.toHaveClass('r1');
+        fireEvent.click(screen.getByText('Nafsan'));
+        expect(await screen.findByRole('dialog')).toHaveTextContent('#4');
+        window.innerWidth = width;
+    });
+
+    test('the search box has a single clear button', async () => {
+        await renderPage();
+        const input = screen.getByPlaceholderText(/search by player name/i);
+        // type="search" adds the browser's own clear (×) next to ours.
+        expect(input).toHaveAttribute('type', 'text');
+        expect(input).toHaveAttribute('inputmode', 'search');
+    });
+
     test('long lists show 50 players at a time, and a search starts again from the top', async () => {
         const many = Array.from({ length: 120 }, (_, i) => ({ Pos: String(i + 1), Players: `Player ${i + 1}`, 'Cup A': '10', 'Total Point': String(500 - i) }));
         parseNationalRankingHTML.mockReturnValue(many);
